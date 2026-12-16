@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <!--
   困り眉ストッパー（Komari Brow Fix） for VTube Studio
-  作者 / Author: © べにまる海牛
+  作者 / Author: © べにまる海牛（Benimaru Umiushi）
   公式の配布元（無料） / Official sources (free):
     GitHub  https://github.com/fbenimaru-design/vts-brow-fix
     Discord https://discord.gg/hSgfpEv7nt
   有料で売られている場合は非公式です。 / If you see it being sold, that copy is unofficial.
 
   利用規約の要約（全文は LICENSE） / Terms of use, summary (full text: LICENSE):
-    - 個人・商用の配信で無料で自由に使えます。 / Free to use in personal and commercial streams.
+    - 個人・商用の配信で無料で自由に使えます。録画・アーカイブ・切り抜きも可。クレジット表記は不要。
+      / Free to use in personal and commercial streams, including recordings, archives, and clips. No credit required.
     - 改変は自分で使う範囲なら可。 / You may modify it for your own use.
     - 再配布・販売・有料サービスや商品への組み込みは禁止。 / No redistribution, selling, or inclusion in paid services or products.
     - 無保証。 / No warranty.
+    - 規約は予告なく変わることがあります。最新は GitHub の LICENSE。 / Terms may change without notice; the latest is LICENSE on GitHub.
 -->
 <html lang="ja">
 <head>
@@ -333,7 +335,7 @@
   <footer class="site-footer">
     <p><a id="lnkReport" target="_blank" rel="noopener noreferrer" data-i18n="report"></a></p>
     <p id="officialNote"></p>
-    <p class="copyright" lang="ja">© べにまる海牛</p>
+    <p class="copyright" data-i18n="copyright"></p>
   </footer>
 </div>
 
@@ -406,7 +408,7 @@ const I18N = {
     eVtsError: "VTSがエラーを返しました", eNotOpen: "未接続です", eTimeout: "VTSから応答がありません（{type}）",
     eAborted: "中断しました", eNoToken: "トークンを受け取れませんでした",
     eAuthFailed: "認証に失敗しました", eAuthFailedReason: "認証に失敗しました（{reason}）",
-    report: "不具合の報告・質問（Discord）",
+    report: "不具合の報告・質問（Discord）", copyright: "© べにまる海牛",
     officialNote: "公式の配布は{github}と{discord}のみ、無料です。有料で売られている場合は非公式です。",
   },
   en: {
@@ -438,7 +440,7 @@ const I18N = {
     eVtsError: "VTS returned an error", eNotOpen: "Not connected", eTimeout: "No response from VTS ({type})",
     eAborted: "Aborted", eNoToken: "No token was received",
     eAuthFailed: "Authentication failed", eAuthFailedReason: "Authentication failed ({reason})",
-    report: "Report a problem / ask a question (Discord)",
+    report: "Report a problem / ask a question (Discord)", copyright: "© Benimaru Umiushi",
     officialNote: "The only official sources are {github} and {discord}, and it is free. If you see it being sold, that copy is unofficial.",
   },
 };

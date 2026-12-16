@@ -11,7 +11,7 @@
     "release": "node tools/make-release.js"
   },
   "keywords": [],
-  "author": "べにまる海牛",
+  "author": "べにまる海牛 (Benimaru Umiushi)",
   "license": "SEE LICENSE IN LICENSE",
   "type": "commonjs",
   "devDependencies": {

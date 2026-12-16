@@ -50,4 +50,4 @@ This version has not yet been tested much in real streams. Please send problems 
 
 The only official sources are GitHub (https://github.com/fbenimaru-design/vts-brow-fix) and Discord (https://discord.gg/hSgfpEv7nt), and it is free. If you see it being sold, that copy is unofficial. See [LICENSE](https://github.com/fbenimaru-design/vts-brow-fix/blob/main/LICENSE) for the terms of use.
 
-© べにまる海牛
+© べにまる海牛（Benimaru Umiushi）

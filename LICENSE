@@ -1,7 +1,7 @@
 困り眉ストッパー（Komari Brow Fix）利用規約
 Komari Brow Stopper (Komari Brow Fix) Terms of Use
 
-© べにまる海牛
+© べにまる海牛（Benimaru Umiushi）
 
 本規約は、困り眉ストッパー（brow-fix.html と、このリポジトリおよび配布用zipに含まれるファイル一式。以下「本ツール」）に適用されます。
 英語の訳文は参考です。日本語と英語で意味が食い違う場合は、日本語を優先します。
@@ -17,6 +17,10 @@ Japanese text prevails.
 
 1. 利用
    本ツールは、個人の配信・商用の配信のどちらでも、無料で自由に使えます。
+   本ツールを使った配信の録画・アーカイブ・切り抜き動画も、配信と同じく自由に
+   公開できます。収益化していてもかまいません。
+   クレジット表記（作者名や本ツールの名前の記載）は不要です。書いてもらえると
+   うれしいです。
 
 2. 改変
    自分で使う範囲であれば、本ツールを改変してかまいません。
@@ -40,6 +44,10 @@ Japanese text prevails.
    損害についても、作者は責任を負いません。
    本ツールは VTube Studio の非公式ツールです。VTube Studio の開発元とは関係ありません。
 
+6. 規約の変更
+   作者は予告なく本規約を変更することがあります。変更後の規約は、公式の配布元（GitHub）に
+   掲載した時点から適用します。本ツールを使うときは、最新の規約に従ってください。
+
 ------------------------------------------------------------------------------
 English
 ------------------------------------------------------------------------------
@@ -47,6 +55,10 @@ English
 1. Use
    You may use the Tool freely and at no cost, in both personal and commercial
    streams.
+   You may also freely publish recordings, archives, and clips of streams that
+   use the Tool, just like the streams themselves, including monetized ones.
+   No credit (the author's name or the Tool's name) is required, but it is
+   appreciated.
 
 2. Modification
    You may modify the Tool for your own use.
@@ -71,3 +83,8 @@ English
    responsible for any damage resulting from its use.
    The Tool is an unofficial tool for VTube Studio and is not affiliated with
    the developer of VTube Studio.
+
+6. Changes to these terms
+   The author may change these terms without notice. The changed terms apply from the time
+   they are posted at the official source (GitHub). When you use the Tool,
+   please follow the latest terms.

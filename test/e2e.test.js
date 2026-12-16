@@ -483,14 +483,14 @@ test("画面下部：報告リンク・公式の配布元・作者表記（日�
     assert.equal(await page.textContent("#lnkReport"), "Report a problem / ask a question (Discord)");
     assert.equal(await page.innerText("#officialNote"), "The only official sources are GitHub (github.com/fbenimaru-design/vts-brow-fix) and Discord (discord.gg/hSgfpEv7nt), and it is free. If you see it being sold, that copy is unofficial.");
     assert.equal(await page.getAttribute("#lnkGithub", "href"), REPO, "切り替え後もリンクが残る");
-    assert.equal(await page.innerText(".copyright"), "© べにまる海牛", "作者表記は英語でも常に出す");
+    assert.equal(await page.innerText(".copyright"), "© Benimaru Umiushi", "作者表記は英語でも常に出す");
     // 色を使わない（本文と同じ文字色）
     const colors = await page.evaluate(() => [...document.querySelectorAll(".site-footer, .site-footer a")].map((e) => getComputedStyle(e).color));
     assert.ok(colors.every((c) => c === colors[0]), "画面下部の文字色: " + colors.join(" / "));
     // HTMLの先頭に作者・配布元・利用規約の要約のコメント
     const html = fs.readFileSync(path.join(__dirname, "..", "brow-fix.html"), "utf8");
     const head = html.slice(0, html.indexOf("<html"));
-    for (const s of ["© べにまる海牛", REPO, DISCORD, "有料で売られている場合は非公式", "LICENSE", "再配布", "無保証", "No warranty"]) assert.ok(head.includes(s), "先頭コメント: " + s);
+    for (const s of ["© べにまる海牛（Benimaru Umiushi）", "切り抜き", "クレジット表記は不要", "Terms may change without notice", "予告なく", REPO, DISCORD, "有料で売られている場合は非公式", "LICENSE", "再配布", "無保証", "No warranty"]) assert.ok(head.includes(s), "先頭コメント: " + s);
     assert.deepEqual(page.errors, []);
   } finally { await ctx.close(); }
 });
@@ -582,8 +582,7 @@ test("英語の画面に日本語が残っていない（接続・選択・警�
     const out = [];
     const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n; (n = walk.nextNode());) {
-      // 「日本語」ボタンと作者名（© べにまる海牛）は英語の画面でもそのまま
-      if (n.parentElement.closest("script, style, #langJa, .copyright")) continue;
+      if (n.parentElement.closest("script, style, #langJa")) continue;
       if (re.test(n.nodeValue)) out.push(n.nodeValue.trim());
     }
     for (const e of document.querySelectorAll("[aria-label], [title], option, optgroup")) {

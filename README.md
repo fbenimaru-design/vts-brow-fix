@@ -59,10 +59,12 @@ Discord（https://discord.gg/hSgfpEv7nt）へどうぞ。画面の下の「不�
 
 全文は [LICENSE](LICENSE)（日本語・英語）。要約：
 
-- 個人の配信・商用の配信のどちらでも、無料で自由に使えます。
+- 個人の配信・商用の配信のどちらでも、無料で自由に使えます。配信の録画・アーカイブ・切り抜き動画も自由に公開できます（収益化も可）。
+- クレジット表記は不要です（書いてもらえるとうれしいです）。
 - 自分で使う範囲なら改変してかまいません。改変したものを他人に渡すことはできません。
 - 再配布・販売・有料のサービスや商品への組み込みは禁止です。
 - 公式の配布は GitHub（https://github.com/fbenimaru-design/vts-brow-fix）と Discord（https://discord.gg/hSgfpEv7nt）のみ、無料です。有料で売られている場合は非公式です。
+- 規約は予告なく変わることがあります。最新の規約はこのリポジトリの LICENSE です。
 
 ## 免責
 
@@ -180,14 +182,16 @@ Please use Discord (https://discord.gg/hSgfpEv7nt). You can also open it from "R
 
 The full text is in [LICENSE](LICENSE) (Japanese and English). Summary:
 
-- You may use it freely and at no cost, in both personal and commercial streams.
+- You may use it freely and at no cost, in both personal and commercial streams. You may also freely publish recordings, archives, and clips of those streams (monetized ones too).
+- No credit is required, but it is appreciated.
 - You may modify it for your own use. You may not give a modified version to others.
 - Redistributing, selling, or including it in a paid service or product is prohibited.
 - The only official sources are GitHub (https://github.com/fbenimaru-design/vts-brow-fix) and Discord (https://discord.gg/hSgfpEv7nt), and it is free. If you see it being sold, that copy is unofficial.
+- These terms may change without notice. The latest terms are in LICENSE in this repository.
 
 ### Disclaimer
 
 - This tool is provided as is, without any warranty. The author is not responsible for any damage resulting from its use.
 - This is an unofficial tool for VTube Studio and is not affiliated with the developer of VTube Studio.
 
-© べにまる海牛
+© Benimaru Umiushi
