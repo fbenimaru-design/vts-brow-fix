@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>困り眉ストッパー（VTube Studio用）</title>
+<style>
+  :root {
+    --bg: #f6f4f1;
+    --card: #ffffff;
+    --ink: #2b2a28;
+    --sub: #6b6862;
+    --line: #e4e0da;
+    --accent: #d9577c;
+    --accent-ink: #ffffff;
+    --ok: #2f8f5b;
+    --warn: #b7791f;
+    --err: #c2413b;
+    --bar-bg: #efebe6;
+    --brow: #7a8bd6;
+    --smile: #f0a43a;
+    --out: #d9577c;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+  header h1 { font-size: 22px; margin: 0 0 2px; }
+  header p { margin: 0 0 16px; color: var(--sub); font-size: 13px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .card h2 { font-size: 16px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ink); color: #fff; font-size: 12px; flex: none;
+  }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .grow { flex: 1 1 auto; min-width: 0; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  @media (max-width: 560px) { .pair { grid-template-columns: 1fr; } }
+  label.field { display: block; margin: 8px 0 12px; min-width: 0; }
+  label.field > span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  label.field small, .hint { color: var(--sub); font-size: 12.5px; }
+  select, input[type=number], input[type=text] {
+    font: inherit; color: inherit;
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 10px; background: #fff; max-width: 100%;
+  }
+  select { width: 100%; }
+  input[type=number] { width: 100px; }
+  button {
+    font: inherit; cursor: pointer;
+    border-radius: 8px; border: 1px solid var(--line);
+    padding: 7px 16px; background: #fff; color: var(--ink);
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.small { padding: 3px 10px; font-size: 13px; flex: none; }
+
+  .status {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 12px; border-radius: 999px;
+    background: #eee; font-size: 13.5px; font-weight: 600;
+  }
+  .status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #999; }
+  .status[data-kind=ok] { background: #e3f4ea; color: var(--ok); }
+  .status[data-kind=ok]::before { background: var(--ok); }
+  .status[data-kind=wait] { background: #fbf1df; color: var(--warn); }
+  .status[data-kind=wait]::before { background: var(--warn); }
+  .status[data-kind=err] { background: #fbe5e3; color: var(--err); }
+  .status[data-kind=err]::before { background: var(--err); }
+
+  .msg { margin: 10px 0 0; padding: 9px 12px; border-radius: 8px; font-size: 13.5px; white-space: pre-line; }
+  .msg:empty { display: none; }
+  .msg.err { background: #fbe5e3; color: #8e2b26; }
+  .msg.info { background: #fbf1df; color: #7a5212; }
+
+  .strength { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+  .strength input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
+  .strength output { font-size: 20px; font-weight: 700; width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+  input[type=range] { accent-color: var(--accent); }
+
+  .meter { margin: 8px 0 12px; min-width: 0; }
+  .meter .head { display: flex; justify-content: space-between; font-size: 13.5px; gap: 8px; }
+  .meter .head b { font-weight: 600; }
+  .meter .head .val { font-variant-numeric: tabular-nums; color: var(--sub); }
+  .bar { position: relative; height: 16px; border-radius: 8px; background: var(--bar-bg); overflow: hidden; margin-top: 3px; }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 8px; }
+  .bar .tick { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); opacity: .55; display: none; }
+  .bar.brow .fill { background: var(--brow); }
+  .bar.smile .fill { background: var(--smile); }
+  .bar.out .fill { background: var(--out); }
+  .legend { font-size: 12px; color: var(--sub); }
+  .legend i { display: inline-block; width: 2px; height: 11px; background: var(--ink); opacity: .55; vertical-align: -1px; margin: 0 4px 0 0; }
+  .effect { font-size: 13.5px; margin-top: 2px; }
+  .effect b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .group-label { font-size: 12px; color: var(--sub); margin: 4px 0 -4px; }
+
+  details.card > summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; }
+  details.card > summary::-webkit-details-marker { display: none; }
+  details.card > summary::before { content: "▶"; display: inline-block; font-size: 11px; margin-right: 8px; transition: transform .15s; }
+  details.card[open] > summary::before { transform: rotate(90deg); }
+  details.card[open] > summary { margin-bottom: 8px; }
+  .slider-row { display: flex; align-items: center; gap: 10px; }
+  .slider-row input[type=range] { flex: 1; min-width: 0; }
+  .slider-row output { width: 52px; text-align: right; font-variant-numeric: tabular-nums; flex: none; }
+
+  ol.steps { margin: 0; padding-left: 1.4em; }
+  ol.steps li { margin-bottom: 6px; }
+  code { background: #f1ede8; border-radius: 5px; padding: 1px 6px; font-family: Consolas, Menlo, monospace; font-size: 13.5px; }
+  .paramname { font-weight: 700; user-select: all; }
+  h3 { font-size: 14.5px; margin: 16px 0 6px; }
+  .keep { margin: 0; padding-left: 1.2em; }
+  .keep li { margin-bottom: 4px; }
+  .path { display: flex; gap: 8px; margin: 6px 0 4px; }
+  .path input { flex: 1; min-width: 0; font-family: Consolas, Menlo, monospace; font-size: 12.5px; }
+  footer { color: var(--sub); font-size: 12px; text-align: center; margin-top: 20px; }
+  .rate { font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>困り眉ストッパー</h1>
+    <p>笑顔のときに眉が困り眉になってしまうのを、笑顔の量に合わせて自然な位置へ戻すツールです（VTube Studio用）。</p>
+  </header>
+
+  <!-- 接続 -->
+  <section class="card" id="cardConnect">
+    <h2><span class="num">1</span>VTube Studioにつなぐ</h2>
+    <div class="row">
+      <span class="status" id="status" data-kind="">未接続</span>
+      <span class="grow"></span>
+      <label class="hint" for="port">ポート</label>
+      <input type="number" id="port" min="1" max="65535" value="8001">
+      <button class="primary" id="btnConnect">接続</button>
+      <button id="btnDisconnect" disabled>切断</button>
+    </div>
+    <div class="msg info" id="msgInfo"></div>
+    <div class="msg err" id="msgErr"></div>
+  </section>
+
+  <!-- 入力の選択 -->
+  <section class="card" id="cardInputs">
+    <h2><span class="num">2</span>眉と笑顔の入力を選ぶ</h2>
+    <div class="pair">
+      <label class="field">
+        <span>左眉の入力</span>
+        <select id="selBrowL" disabled><option value="">（接続すると一覧が出ます）</option></select>
+      </label>
+      <label class="field">
+        <span>右眉の入力</span>
+        <select id="selBrowR" disabled><option value="">（接続すると一覧が出ます）</option></select>
+      </label>
+    </div>
+    <p class="hint" style="margin:-6px 0 10px">モデルで困り眉に動いてしまう眉の入力を選びます。眉の入力が1つしかない場合は、左右に同じ入力を選んでかまいません。</p>
+    <label class="field">
+      <span>抑制に使う入力（例：笑顔）</span>
+      <select id="selSmile" disabled><option value="">（接続すると一覧が出ます）</option></select>
+      <small>この値が大きいほど、左右の眉を中立の位置へ寄せます。</small>
+    </label>
+    <div class="row">
+      <button class="small" id="btnRefresh" disabled>一覧を読み直す</button>
+      <span class="hint">出力先：左 <code class="paramname" data-out="L"></code>／右 <code class="paramname" data-out="R"></code></span>
+    </div>
+  </section>
+
+  <!-- 強さとメーター -->
+  <section class="card" id="cardStrength">
+    <h2><span class="num">3</span>笑顔を作りながら「強さ」を調整</h2>
+    <div class="strength">
+      <input type="range" id="strength" min="0" max="2" step="0.01" value="1" aria-label="強さ">
+      <output id="strengthOut">100%</output>
+    </div>
+    <p class="hint" style="margin:2px 0 6px">0%で何もしません。100%で満面の笑みのときに眉が完全に中立になります。100%を超えると、軽い笑顔でもしっかり戻します。</p>
+
+    <div class="group-label">元の眉</div>
+    <div class="pair">
+      <div class="meter">
+        <div class="head"><b>左眉</b><span class="val" id="valBrowL">—</span></div>
+        <div class="bar brow" id="barBrowL"><div class="fill"></div><div class="tick"></div></div>
+      </div>
+      <div class="meter">
+        <div class="head"><b>右眉</b><span class="val" id="valBrowR">—</span></div>
+        <div class="bar brow" id="barBrowR"><div class="fill"></div><div class="tick"></div></div>
+      </div>
+    </div>
+    <div class="meter">
+      <div class="head"><b>笑顔</b><span class="val" id="valSmile">—</span></div>
+      <div class="bar smile" id="barSmile"><div class="fill"></div><div class="tick"></div></div>
+      <div class="effect">効き具合：<b id="valEffect">0%</b></div>
+    </div>
+    <div class="group-label">出力（モデルに送る眉）</div>
+    <div class="pair">
+      <div class="meter">
+        <div class="head"><b>左出力</b><span class="val" id="valOutL">—</span></div>
+        <div class="bar out" id="barOutL"><div class="fill"></div><div class="tick"></div></div>
+      </div>
+      <div class="meter">
+        <div class="head"><b>右出力</b><span class="val" id="valOutR">—</span></div>
+        <div class="bar out" id="barOutR"><div class="fill"></div><div class="tick"></div></div>
+      </div>
+    </div>
+    <div class="row">
+      <span class="legend"><i></i>眉の線＝中立値／笑顔の線＝効き始め</span>
+      <span class="grow"></span>
+      <span class="rate" id="rate"></span>
+    </div>
+  </section>
+
+  <!-- 詳細設定 -->
+  <details class="card" id="cardAdvanced">
+    <summary>詳細設定</summary>
+    <label class="field">
+      <span>左眉の中立値（左眉をどこへ戻すか）</span>
+      <div class="slider-row">
+        <input type="range" id="neutralL" min="0" max="1" step="0.001" value="0.5" disabled>
+        <output id="neutralOutL">—</output>
+        <button class="small" id="btnNeutralResetL" disabled>既定に戻す</button>
+      </div>
+      <small id="neutralHintL"></small>
+    </label>
+    <label class="field">
+      <span>右眉の中立値（右眉をどこへ戻すか）</span>
+      <div class="slider-row">
+        <input type="range" id="neutralR" min="0" max="1" step="0.001" value="0.5" disabled>
+        <output id="neutralOutR">—</output>
+        <button class="small" id="btnNeutralResetR" disabled>既定に戻す</button>
+      </div>
+      <small id="neutralHintR"></small>
+    </label>
+    <label class="field">
+      <span>効き始めの閾値（左右共通）</span>
+      <div class="slider-row">
+        <input type="range" id="threshold" min="0" max="0.9" step="0.01" value="0.1">
+        <output id="thresholdOut">10%</output>
+      </div>
+      <small>笑顔がこの値を超えてから効き始めます。真顔でも眉が動いてしまうときは上げてください。</small>
+    </label>
+    <label class="field">
+      <span>スムージング（左右共通）</span>
+      <div class="slider-row">
+        <input type="range" id="smoothing" min="0" max="0.95" step="0.01" value="0.3">
+        <output id="smoothingOut">30%</output>
+      </div>
+      <small>効き具合の変化をなめらかにします。上げるほどなめらかですが、反応が遅れます。</small>
+    </label>
+  </details>
+
+  <!-- 使い方 -->
+  <details class="card" id="cardHelp" open>
+    <summary>使い方</summary>
+    <ol class="steps">
+      <li>VTube Studioの設定（歯車アイコン）で「<b>APIを起動</b>」（Start API）をONにします。ポート番号（通常は8001）もここに表示されます。</li>
+      <li>このファイルを開いたまま「<b>接続</b>」を押し、VTube Studioの画面に出るポップアップで<b>許可</b>します。（2回目からは自動でつながります）</li>
+      <li>上の「2」で、<b>左眉・右眉の入力</b>と<b>笑顔の入力</b>を選びます。</li>
+      <li>VTube Studioのモデル設定で、左眉と右眉のパラメータの「入力」を、それぞれ <code class="paramname" data-out="L"></code> と <code class="paramname" data-out="R"></code> に差し替えます。</li>
+      <li>笑顔を作りながら「<b>強さ</b>」を調整します。</li>
+    </ol>
+
+    <h3 id="keepTitle">ブラウザがこのページを止めないようにする（はじめに1回だけ）</h3>
+    <ul class="keep">
+      <li>ブラウザは<b>最小化してかまいません</b>。ただし、<b>このタブは閉じないでください</b>。閉じると眉は元の動きに戻ります。</li>
+      <li>ブラウザの省メモリ機能が、しばらく見ていないタブを止めてしまうことがあります。止められないように、このファイルを例外に登録してください。登録には下のURLを使います。
+        <div class="path">
+          <input type="text" id="pageUrl" readonly aria-label="このファイルのURL">
+          <button class="small" id="btnCopyUrl">コピー</button>
+        </div>
+      </li>
+      <li><b>Edgeの場合（スリープ中のタブ）</b>：右上の「…」（設定など）→「設定」→「システムとパフォーマンス」→「パフォーマンス」を開き、「<b>これらのサイトを常にアクティブに保つ</b>」の「<b>サイトの追加</b>」を押して、コピーしたURLを貼り付けて「追加」を押します。</li>
+      <li><b>Chromeの場合（メモリセーバー）</b>：右上の「︙」→「設定」→「パフォーマンス」を開き、「<b>常にアクティブにするサイト</b>」の「<b>追加</b>」を押します。「サイトを手動で追加」を選び、コピーしたURLを貼り付けて「追加」を押します。</li>
+      <li>うまく登録できないときは、同じ画面でEdgeの「スリープ中のタブ」やChromeの「メモリセーバー」をオフにしてください。</li>
+    </ul>
+  </details>
+
+  <footer>Komari Brow Fix ・ 設定はこのブラウザに保存されます</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ====================== 定数 ====================== */
+const PLUGIN_NAME = "Komari Brow Fix";      // 3〜32文字。2段階の認証で同じ値を使う
+const PLUGIN_DEVELOPER = "vts-brow-fix";    // 3〜32文字
+const OUT_L = "KomariBrowFixL";             // 英数字のみ・4〜32文字
+const OUT_R = "KomariBrowFixR";
+const OUT_PARAMS = [OUT_L, OUT_R];
+const TICK_MS = 33;                          // 約30Hzで送信
+const LS_TOKEN = "vtsBrowFix.token";
+const LS_SETTINGS = "vtsBrowFix.settings";
+const ERR_TOKEN_DENIED = 50;                 // ErrorID.TokenRequestDenied
+const ERR_TOKEN_ONGOING = 51;                // ErrorID.TokenRequestCurrentlyOngoing
+
+/* ====================== 計算（純粋関数） ====================== */
+// BEGIN CORE
+function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+/** 笑顔の値から効き具合（0〜1）を求める */
+function effectAmount(smile, smileMin, smileMax, strength, threshold) {
+  const range = smileMax - smileMin;
+  let s = range > 0 ? clamp((smile - smileMin) / range, 0, 1) : 0;
+  const t = clamp(threshold, 0, 0.99);
+  if (t > 0) s = clamp((s - t) / (1 - t), 0, 1);
+  return clamp(strength * s, 0, 1);
+}
+/** スムージング（フレーム時間に依存しない指数平滑）。smoothing=0で即時 */
+function smoothStep(prev, target, smoothing, dtSec) {
+  if (prev === null || !(smoothing > 0)) return target;
+  const k = 1 - Math.pow(clamp(smoothing, 0, 0.99), dtSec * 30);
+  return prev + (target - prev) * k;
+}
+/** out = lerp(眉, 中立値, 効き具合) を眉の範囲に収める */
+function browOutput(brow, neutral, w, browMin, browMax) {
+  const lo = Math.min(browMin, browMax), hi = Math.max(browMin, browMax);
+  return clamp(lerp(brow, neutral, w), lo, hi);
+}
+// END CORE
+
+/* ====================== localStorage ====================== */
+const store = {
+  get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* 保存できない環境 */ } },
+  del(k) { try { window.localStorage.removeItem(k); } catch (e) { /* 無視 */ } },
+};
+const DEFAULT_SETTINGS = {
+  port: 8001, browLName: "", browRName: "", smileName: "",
+  strength: 1, neutralL: null, neutralR: null, threshold: 0.1, smoothing: 0.3,
+  autoConnect: false,
+};
+function loadSettings() {
+  let s = {};
+  try { s = JSON.parse(store.get(LS_SETTINGS) || "{}") || {}; } catch (e) { s = {}; }
+  const out = Object.assign({}, DEFAULT_SETTINGS);
+  for (const k of Object.keys(DEFAULT_SETTINGS)) {
+    if (s[k] === undefined) continue;
+    if (/Name$/.test(k)) { if (typeof s[k] === "string") out[k] = s[k]; }
+    else if (k === "autoConnect") out[k] = !!s[k];
+    else if (k === "neutralL" || k === "neutralR") out[k] = (typeof s[k] === "number" && isFinite(s[k])) ? s[k] : null;
+    else if (typeof s[k] === "number" && isFinite(s[k])) out[k] = s[k];
+  }
+  out.port = clamp(Math.round(out.port), 1, 65535);
+  out.strength = clamp(out.strength, 0, 2);
+  out.threshold = clamp(out.threshold, 0, 0.9);
+  out.smoothing = clamp(out.smoothing, 0, 0.95);
+  return out;
+}
+const settings = loadSettings();
+function saveSettings() { store.set(LS_SETTINGS, JSON.stringify(settings)); }
+
+/* ====================== VTS APIクライアント ====================== */
+class VTSError extends Error {
+  constructor(id, message) { super(message); this.errorID = id; }
+}
+class VTSClient {
+  constructor() { this.ws = null; this.pending = new Map(); this.seq = 0; this.onclose = null; }
+  get isOpen() { return !!this.ws && this.ws.readyState === WebSocket.OPEN; }
+  connect(url) {
+    return new Promise((resolve, reject) => {
+      let opened = false, ws;
+      try { ws = new WebSocket(url); } catch (e) { reject(e); return; }
+      this.ws = ws;
+      ws.onopen = () => { opened = true; resolve(); };
+      ws.onerror = () => { /* oncloseで処理する */ };
+      ws.onclose = (ev) => {
+        if (this.ws === ws) this.ws = null;
+        this._rejectAll(new Error("接続が切れました"));
+        if (!opened) reject(new Error("接続できませんでした"));
+        else if (this.onclose) this.onclose(ev);
+      };
+      ws.onmessage = (ev) => this._onMessage(ev.data);
+    });
+  }
+  close() {
+    const ws = this.ws;
+    this.ws = null;
+    this._rejectAll(new Error("切断しました"));
+    if (ws) { ws.onclose = null; ws.onmessage = null; try { ws.close(); } catch (e) { /* 無視 */ } }
+  }
+  _rejectAll(err) {
+    for (const p of this.pending.values()) { clearTimeout(p.timer); p.reject(err); }
+    this.pending.clear();
+  }
+  _onMessage(raw) {
+    let msg;
+    try { msg = JSON.parse(raw); } catch (e) { return; }
+    const p = this.pending.get(msg.requestID);
+    if (!p) return;
+    this.pending.delete(msg.requestID);
+    clearTimeout(p.timer);
+    if (msg.messageType === "APIError") {
+      const d = msg.data || {};
+      p.reject(new VTSError(d.errorID, d.message || "VTSがエラーを返しました"));
+    } else {
+      p.resolve(msg.data || {});
+    }
+  }
+  /** timeoutMs=0でタイムアウトなし */
+  request(messageType, data, timeoutMs = 5000) {
+    return new Promise((resolve, reject) => {
+      if (!this.isOpen) { reject(new Error("未接続です")); return; }
+      const requestID = "bf" + (++this.seq);
+      const entry = { resolve, reject, timer: null };
+      if (timeoutMs > 0) {
+        entry.timer = setTimeout(() => {
+          this.pending.delete(requestID);
+          reject(new Error("VTSから応答がありません（" + messageType + "）"));
+        }, timeoutMs);
+      }
+      this.pending.set(requestID, entry);
+      const payload = { apiName: "VTubeStudioPublicAPI", apiVersion: "1.0", requestID, messageType };
+      if (data) payload.data = data;
+      try { this.ws.send(JSON.stringify(payload)); }
+      catch (e) { this.pending.delete(requestID); clearTimeout(entry.timer); reject(e); }
+    });
+  }
+}
+
+/* ====================== 画面 ====================== */
+const $ = (id) => document.getElementById(id);
+const ui = {
+  status: $("status"), msgInfo: $("msgInfo"), msgErr: $("msgErr"),
+  port: $("port"), btnConnect: $("btnConnect"), btnDisconnect: $("btnDisconnect"),
+  selSmile: $("selSmile"), btnRefresh: $("btnRefresh"),
+  strength: $("strength"), strengthOut: $("strengthOut"),
+  threshold: $("threshold"), thresholdOut: $("thresholdOut"),
+  smoothing: $("smoothing"), smoothingOut: $("smoothingOut"),
+  valSmile: $("valSmile"), valEffect: $("valEffect"), barSmile: $("barSmile"), rate: $("rate"),
+  pageUrl: $("pageUrl"), btnCopyUrl: $("btnCopyUrl"),
+};
+/** 左右の眉ごとの設定キー・出力名・画面要素 */
+const SIDES = ["L", "R"].map((k) => ({
+  key: k, label: k === "L" ? "左眉" : "右眉", out: k === "L" ? OUT_L : OUT_R,
+  nameKey: "brow" + k + "Name", neutralKey: "neutral" + k,
+  sel: $("selBrow" + k), neutral: $("neutral" + k), neutralOut: $("neutralOut" + k),
+  neutralHint: $("neutralHint" + k), btnReset: $("btnNeutralReset" + k),
+  barBrow: $("barBrow" + k), valBrow: $("valBrow" + k), barOut: $("barOut" + k), valOut: $("valOut" + k),
+  outRange: null, lastOut: null,
+}));
+document.querySelectorAll("[data-out]").forEach((el) => { el.textContent = el.dataset.out === "L" ? OUT_L : OUT_R; });
+ui.pageUrl.value = location.href.split("#")[0];
+
+function setStatus(text, kind) { ui.status.textContent = text; ui.status.dataset.kind = kind || ""; }
+function setInfo(text) { ui.msgInfo.textContent = text || ""; }
+function setError(text) { ui.msgErr.textContent = text || ""; }
+const pct = (v) => Math.round(v * 100) + "%";
+const fmt = (v) => (typeof v === "number" && isFinite(v)) ? v.toFixed(2) : "—";
+
+/* ====================== 状態 ====================== */
+const client = new VTSClient();
+const state = {
+  phase: "idle",            // idle | connecting | waiting | connected | reconnecting | denied
+  wantConnected: false,     // ユーザーが接続を望んでいるか（自動再接続の判断）
+  reconnectTimer: null, retryDelay: 1000, sessionId: 0,
+  params: new Map(),        // 一覧：name -> {name, addedBy, custom, value, min, max, defaultValue}
+  vals: new Map(),          // 最新の読み取り値：name -> {value, min, max, defaultValue}
+  readBusySince: 0, readErrors: 0,
+  wSmoothed: null, lastTick: 0, lastW: 0, sending: false,
+  outReady: false, recreateAt: 0,
+  injectCount: 0, rateWindowStart: 0, rate: 0,
+};
+
+/* ====================== 接続処理 ====================== */
+function url() { return "ws://localhost:" + settings.port; }
+
+async function startSession() {
+  clearTimeout(state.reconnectTimer);
+  state.reconnectTimer = null;
+  client.close();
+  const sid = ++state.sessionId;
+  state.phase = "connecting";
+  state.outReady = false;
+  setStatus("接続中…", "wait");
+  setInfo("");
+  updateButtons();
+  try {
+    await client.connect(url());
+  } catch (e) {
+    if (sid !== state.sessionId) return;
+    setError("VTube Studioに接続できません（" + url() + "）。\n・VTube Studioが起動しているか\n・設定の「APIを起動」がONになっているか\n・ポート番号がVTSの設定画面の表示と同じか\nを確認してください。");
+    scheduleReconnect();
+    return;
+  }
+  if (sid !== state.sessionId) return;
+  client.onclose = () => {
+    if (sid !== state.sessionId) return;
+    state.outReady = false;
+    if (state.phase !== "denied") {
+      setError("VTube Studioとの接続が切れました。自動でつなぎ直します。");
+      scheduleReconnect();
+    }
+  };
+  try {
+    await authenticate(sid);
+    if (sid !== state.sessionId) return;
+    state.phase = "connected";
+    state.retryDelay = 1000;
+    settings.autoConnect = true; saveSettings();
+    setError(""); setInfo("");
+    setStatus("接続済み", "ok");
+    updateButtons();
+    await loadParamList();
+    if (sid !== state.sessionId) return;
+    await ensureOutputParams(true);
+  } catch (e) {
+    if (sid !== state.sessionId) return;
+    handleSessionError(e);
+  }
+}
+
+async function authenticate(sid) {
+  const saved = store.get(LS_TOKEN);
+  if (saved) {
+    const r = await client.request("AuthenticationRequest",
+      { pluginName: PLUGIN_NAME, pluginDeveloper: PLUGIN_DEVELOPER, authenticationToken: saved });
+    if (r.authenticated) return;
+    store.del(LS_TOKEN); // 無効になったトークンは捨てて取り直す
+  }
+  if (sid !== state.sessionId) throw new Error("中断");
+  state.phase = "waiting";
+  setStatus("VTSで許可を待っています", "wait");
+  setInfo("VTube Studioの画面に許可を求めるポップアップが出ています。「許可」（Allow）を押してください。");
+  updateButtons();
+  const t = await client.request("AuthenticationTokenRequest",
+    { pluginName: PLUGIN_NAME, pluginDeveloper: PLUGIN_DEVELOPER }, 0);
+  if (!t.authenticationToken) throw new Error("トークンを受け取れませんでした");
+  store.set(LS_TOKEN, t.authenticationToken);
+  setInfo("");
+  const r = await client.request("AuthenticationRequest",
+    { pluginName: PLUGIN_NAME, pluginDeveloper: PLUGIN_DEVELOPER, authenticationToken: t.authenticationToken });
+  if (!r.authenticated) {
+    store.del(LS_TOKEN);
+    throw new Error("認証に失敗しました" + (r.reason ? "（" + r.reason + "）" : ""));
+  }
+}
+
+function handleSessionError(e) {
+  if (e instanceof VTSError && e.errorID === ERR_TOKEN_DENIED) {
+    // 拒否された場合は勝手に再接続しない（ポップアップを出し続けないため）
+    state.phase = "denied";
+    state.wantConnected = false;
+    settings.autoConnect = false; saveSettings();
+    client.close();
+    setStatus("許可されませんでした", "err");
+    setInfo("");
+    setError("VTube Studioでプラグインが許可されませんでした。もう一度「接続」を押し、ポップアップで「許可」を押してください。");
+    updateButtons();
+    return;
+  }
+  if (e instanceof VTSError && e.errorID === ERR_TOKEN_ONGOING) {
+    setInfo("VTube Studioに許可のポップアップが出たままです。VTSの画面で「許可」を押してください。");
+  }
+  if (!client.isOpen) return; // oncloseで再接続済み
+  setError("エラー：" + (e && e.message ? e.message : String(e)));
+  // 接続は生きているが処理に失敗した場合も、つなぎ直して再試行する
+  client.close();
+  scheduleReconnect();
+}
+
+function scheduleReconnect() {
+  state.outReady = false;
+  if (!state.wantConnected) { state.phase = "idle"; setStatus("未接続", ""); updateButtons(); return; }
+  state.phase = "reconnecting";
+  const delay = state.retryDelay;
+  state.retryDelay = Math.min(state.retryDelay * 2, 5000);
+  setStatus("再接続待ち（" + Math.round(delay / 1000) + "秒後）", "wait");
+  updateButtons();
+  clearTimeout(state.reconnectTimer);
+  state.reconnectTimer = setTimeout(() => { if (state.wantConnected) startSession(); }, delay);
+}
+
+function disconnect() {
+  state.wantConnected = false;
+  state.sessionId++;
+  clearTimeout(state.reconnectTimer);
+  settings.autoConnect = false; saveSettings();
+  client.close();
+  state.phase = "idle"; state.outReady = false;
+  setStatus("未接続", ""); setInfo(""); setError("");
+  updateButtons();
+}
+
+function updateButtons() {
+  const active = state.phase !== "idle" && state.phase !== "denied";
+  ui.btnConnect.disabled = active;
+  ui.btnDisconnect.disabled = !active;
+  ui.port.disabled = active;
+  const ok = state.phase === "connected" && state.params.size > 0;
+  for (const s of SIDES) s.sel.disabled = !ok;
+  ui.selSmile.disabled = !ok;
+  ui.btnRefresh.disabled = state.phase !== "connected";
+}
+
+/* ====================== パラメータ ====================== */
+async function loadParamList() {
+  const r = await client.request("InputParameterListRequest", null);
+  state.params.clear();
+  const def = Array.isArray(r.defaultParameters) ? r.defaultParameters : [];
+  const cus = Array.isArray(r.customParameters) ? r.customParameters : [];
+  const add = (p, isCustom) => {
+    if (!p || typeof p.name !== "string") return;
+    if (OUT_PARAMS.includes(p.name)) return; // 自分の出力は選ばせない（フィードバックループ防止）
+    state.params.set(p.name, {
+      name: p.name, addedBy: p.addedBy || "", custom: isCustom,
+      value: +p.value || 0, min: +p.min, max: +p.max, defaultValue: +p.defaultValue,
+    });
+  };
+  def.forEach((p) => add(p, false));
+  cus.forEach((p) => add(p, true));
+  for (const s of SIDES) fillSelect(s.sel, settings[s.nameKey]);
+  fillSelect(ui.selSmile, settings.smileName);
+  state.vals.clear();
+  checkSelections();
+  updateButtons();
+  updateNeutralUI();
+}
+
+function fillSelect(sel, current) {
+  sel.textContent = "";
+  const head = document.createElement("option");
+  head.value = ""; head.textContent = "（選んでください）";
+  sel.appendChild(head);
+  const groups = [["VTSの標準入力", false], ["カスタムパラメータ", true]];
+  for (const [label, custom] of groups) {
+    const list = [...state.params.values()].filter((p) => p.custom === custom);
+    if (!list.length) continue;
+    const g = document.createElement("optgroup");
+    g.label = label;
+    for (const p of list) {
+      const o = document.createElement("option");
+      o.value = p.name;
+      o.textContent = p.name + "（" + fmt(p.min) + "〜" + fmt(p.max) + "）" + (custom && p.addedBy ? " ・" + p.addedBy : "");
+      g.appendChild(o);
+    }
+    sel.appendChild(g);
+  }
+  if (current && !state.params.has(current)) {
+    const o = document.createElement("option");
+    o.value = current; o.textContent = current + "（見つかりません）";
+    sel.appendChild(o);
+  }
+  sel.value = current || "";
+}
+
+/** 選択が揃っていて矛盾がなければ true。警告は画面に出す */
+function checkSelections() {
+  const msgs = [];
+  const sm = settings.smileName;
+  for (const s of SIDES) {
+    const n = settings[s.nameKey];
+    if (n && !state.params.has(n)) msgs.push(s.label + "の入力「" + n + "」がVTSに見つかりません。選び直してください。");
+  }
+  if (sm && !state.params.has(sm)) msgs.push("笑顔の入力「" + sm + "」がVTSに見つかりません。選び直してください。");
+  // 左右に同じ入力はOK。眉と笑顔が同じときだけ警告する
+  for (const s of SIDES) {
+    if (sm && settings[s.nameKey] === sm) msgs.push(s.label + "と笑顔に同じ入力が選ばれています。別々の入力を選んでください。");
+  }
+  const complete = SIDES.every((s) => !!settings[s.nameKey]) && !!sm;
+  if (state.phase === "connected") {
+    if (!msgs.length && !complete) setInfo("「2」で左眉・右眉・笑顔の入力をすべて選ぶと、送信が始まります。");
+    else setInfo("");
+  }
+  setError(msgs.join("\n"));
+  return msgs.length === 0 && complete;
+}
+function selectionsValid() {
+  const sm = settings.smileName;
+  if (!sm || !SIDES.every((s) => !!settings[s.nameKey])) return false;
+  if (SIDES.some((s) => settings[s.nameKey] === sm)) return false;
+  return true;
+}
+
+function browRange(side) {
+  const name = settings[side.nameKey];
+  const p = state.vals.get(name) || state.params.get(name);
+  if (!p || !isFinite(p.min) || !isFinite(p.max) || p.min === p.max) return null;
+  return { min: Math.min(p.min, p.max), max: Math.max(p.min, p.max), def: p.defaultValue };
+}
+function sameRange(a, b) { return !!a && !!b && a.min === b.min && a.max === b.max && a.def === b.def; }
+
+/** 出力用カスタムパラメータを左右2つ作る（同じ名前なら範囲を更新） */
+async function ensureOutputParams(force) {
+  for (const side of SIDES) {
+    const r = browRange(side);
+    const range = r ? { min: r.min, max: r.max, def: clamp(isFinite(r.def) ? r.def : (r.min + r.max) / 2, r.min, r.max) }
+                    : { min: 0, max: 1, def: 0.5 };
+    if (!force && sameRange(side.outRange, range)) continue;
+    side.outRange = null;
+    await client.request("ParameterCreationRequest", {
+      parameterName: side.out,
+      explanation: "Komari Brow Fix: smile-suppressed " + (side.key === "L" ? "left" : "right") + " brow",
+      min: range.min, max: range.max, defaultValue: range.def,
+    });
+    side.outRange = range;
+  }
+  state.outReady = SIDES.every((s) => !!s.outRange);
+}
+
+function neutralValue(side) {
+  const r = browRange(side);
+  if (!r) return null;
+  const n = settings[side.neutralKey];
+  const v = n === null ? r.def : n;
+  return clamp(isFinite(v) ? v : (r.min + r.max) / 2, r.min, r.max);
+}
+
+function updateNeutralUI() {
+  for (const side of SIDES) {
+    const r = browRange(side);
+    if (!r) {
+      side.neutral.disabled = true; side.btnReset.disabled = true; side.neutralOut.textContent = "—";
+      side.neutralHint.textContent = side.label + "の入力を選ぶと調整できます。既定ではその入力の初期値を使います。";
+      continue;
+    }
+    side.neutral.disabled = false;
+    side.neutral.min = r.min; side.neutral.max = r.max; side.neutral.step = (r.max - r.min) / 200;
+    const v = neutralValue(side);
+    side.neutral.value = v;
+    side.neutralOut.textContent = fmt(v);
+    const manual = settings[side.neutralKey] !== null;
+    side.btnReset.disabled = !manual;
+    side.neutralHint.textContent = manual
+      ? "手動で設定中です。「既定に戻す」で入力の初期値（" + fmt(r.def) + "）に戻ります。"
+      : "いまは入力の初期値（" + fmt(r.def) + "）を使っています。";
+  }
+}
+
+/* ====================== 毎フレームの処理 ====================== */
+function readInputs() {
+  const now = performance.now();
+  if (state.readBusySince && now - state.readBusySince < 1000) return; // 前回の読み取り待ち
+  state.readBusySince = now;
+  // 左右に同じ入力が選ばれていれば1回だけ読む
+  const names = [...new Set([settings.browLName, settings.browRName, settings.smileName])];
+  Promise.all(names.map((name) => client.request("ParameterValueRequest", { name }, 1000))).then((rs) => {
+    state.readBusySince = 0;
+    const current = new Set([settings.browLName, settings.browRName, settings.smileName]);
+    const before = SIDES.map((s) => browRange(s));
+    rs.forEach((d, i) => {
+      if (!current.has(names[i])) return; // 読んでいる間に選択が変わった
+      state.vals.set(names[i], { value: +d.value, min: +d.min, max: +d.max, defaultValue: +d.defaultValue });
+    });
+    if (state.readErrors > 0) { state.readErrors = 0; checkSelections(); }
+    const after = SIDES.map((s) => browRange(s));
+    if (before.some((b, i) => !sameRange(b, after[i]))) {
+      updateNeutralUI();
+      ensureOutputParams(false).catch(() => {});
+    }
+  }).catch((e) => {
+    state.readBusySince = 0;
+    if (!client.isOpen) return;
+    state.readErrors++;
+    if (state.readErrors === 3) {
+      setError("入力の値を読めません：" + (e && e.message ? e.message : "") + "\n入力の選択が正しいか確認し、「一覧を読み直す」を押してください。");
+    }
+  });
+}
+
+function tick() {
+  const now = performance.now();
+  const dt = state.lastTick ? Math.min((now - state.lastTick) / 1000, 0.5) : TICK_MS / 1000;
+  state.lastTick = now;
+  state.sending = false;
+
+  if (state.phase !== "connected" || !client.isOpen || !selectionsValid()) {
+    for (const s of SIDES) s.lastOut = null;
+    return;
+  }
+
+  readInputs();
+  const smile = state.vals.get(settings.smileName);
+  const brows = SIDES.map((s) => state.vals.get(settings[s.nameKey]));
+  if (!smile || brows.some((b) => !b) || !state.outReady) return;
+
+  // 効き具合は笑顔から1つだけ求め、左右に共通で使う
+  const wTarget = effectAmount(smile.value, smile.min, smile.max, settings.strength, settings.threshold);
+  state.wSmoothed = smoothStep(state.wSmoothed, wTarget, settings.smoothing, dt);
+  state.lastW = state.wSmoothed;
+  const values = SIDES.map((side, i) => {
+    const r = browRange(side);
+    const out = browOutput(brows[i].value, neutralValue(side), state.wSmoothed, r.min, r.max);
+    side.lastOut = out;
+    return { id: side.out, value: out };
+  });
+
+  // 1秒以上途切れると制御が外れるので、毎フレーム左右まとめて送り続ける
+  client.request("InjectParameterDataRequest", { faceFound: false, mode: "set", parameterValues: values }, 2000).catch(() => {
+    if (!client.isOpen) return;
+    // 出力パラメータが消された等：数秒おきに作り直す
+    if (now > state.recreateAt) {
+      state.recreateAt = now + 3000;
+      ensureOutputParams(true).catch(() => {});
+    }
+  });
+  state.sending = true;
+  state.injectCount++;
+  if (!state.rateWindowStart) state.rateWindowStart = now;
+  if (now - state.rateWindowStart >= 1000) {
+    state.rate = state.injectCount * 1000 / (now - state.rateWindowStart);
+    state.injectCount = 0; state.rateWindowStart = now;
+  }
+}
+
+/** バックグラウンドのタブでも止まりにくいよう、Workerのタイマーで動かす */
+function startTicker(ms, fn) {
+  let fallback = null;
+  const useInterval = () => { if (!fallback) fallback = setInterval(fn, ms); };
+  try {
+    const src = "let id=null;onmessage=function(e){clearInterval(id);if(e.data>0)id=setInterval(function(){postMessage(0)},e.data)};";
+    const w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    w.onmessage = fn;
+    w.onerror = () => { try { w.terminate(); } catch (e) { /* 無視 */ } window.__tickerMode = "interval"; useInterval(); };
+    w.postMessage(ms);
+    window.__tickerMode = "worker";
+  } catch (e) {
+    window.__tickerMode = "interval";
+    useInterval();
+  }
+}
+
+/* ====================== 表示更新 ====================== */
+function setBar(bar, frac, tickFrac) {
+  bar.querySelector(".fill").style.width = (clamp(frac, 0, 1) * 100) + "%";
+  const t = bar.querySelector(".tick");
+  if (tickFrac === null || tickFrac === undefined || !isFinite(tickFrac)) { t.style.display = "none"; }
+  else { t.style.display = "block"; t.style.left = "calc(" + (clamp(tickFrac, 0, 1) * 100) + "% - 1px)"; }
+}
+function render() {
+  const connected = state.phase === "connected";
+  for (const side of SIDES) {
+    const r = browRange(side);
+    const v = connected ? state.vals.get(settings[side.nameKey]) : null;
+    if (v && r) {
+      const span = r.max - r.min, n = neutralValue(side);
+      setBar(side.barBrow, (v.value - r.min) / span, (n - r.min) / span);
+      side.valBrow.textContent = fmt(v.value);
+      if (side.lastOut !== null) {
+        setBar(side.barOut, (side.lastOut - r.min) / span, (n - r.min) / span);
+        side.valOut.textContent = fmt(side.lastOut);
+      } else { setBar(side.barOut, 0, null); side.valOut.textContent = "—"; }
+    } else {
+      setBar(side.barBrow, 0, null); setBar(side.barOut, 0, null);
+      side.valBrow.textContent = side.valOut.textContent = "—";
+    }
+  }
+  const sm = connected ? state.vals.get(settings.smileName) : null;
+  if (sm) {
+    const ss = sm.max - sm.min;
+    setBar(ui.barSmile, ss > 0 ? (sm.value - sm.min) / ss : 0, settings.threshold);
+    ui.valSmile.textContent = fmt(sm.value);
+  } else { setBar(ui.barSmile, 0, null); ui.valSmile.textContent = "—"; }
+  ui.valEffect.textContent = state.sending ? pct(state.lastW) : "0%";
+  ui.rate.textContent = state.sending && state.rate ? "送信中 " + Math.round(state.rate) + "回/秒" : "";
+  requestAnimationFrame(render);
+}
+
+/* ====================== 操作 ====================== */
+function reflectSettings() {
+  ui.port.value = settings.port;
+  ui.strength.value = settings.strength; ui.strengthOut.textContent = pct(settings.strength);
+  ui.threshold.value = settings.threshold; ui.thresholdOut.textContent = pct(settings.threshold);
+  ui.smoothing.value = settings.smoothing; ui.smoothingOut.textContent = pct(settings.smoothing);
+}
+
+ui.btnConnect.addEventListener("click", () => {
+  const p = Math.round(+ui.port.value);
+  if (!(p >= 1 && p <= 65535)) { setError("ポート番号は1〜65535の数字で入れてください。"); return; }
+  settings.port = p; saveSettings();
+  setError("");
+  state.wantConnected = true;
+  state.retryDelay = 1000;
+  startSession();
+});
+ui.btnDisconnect.addEventListener("click", disconnect);
+ui.btnRefresh.addEventListener("click", () => {
+  if (state.phase !== "connected") return;
+  loadParamList().then(() => ensureOutputParams(true)).catch(handleSessionError);
+});
+for (const side of SIDES) {
+  side.sel.addEventListener("change", () => {
+    settings[side.nameKey] = side.sel.value;
+    settings[side.neutralKey] = null; // 入力が変わったらその側の中立値は既定に戻す
+    saveSettings();
+    side.lastOut = null;
+    checkSelections(); updateNeutralUI();
+    if (state.phase === "connected") ensureOutputParams(false).catch(() => {});
+  });
+  side.neutral.addEventListener("input", () => {
+    settings[side.neutralKey] = +side.neutral.value; saveSettings(); updateNeutralUI();
+  });
+  side.btnReset.addEventListener("click", () => {
+    settings[side.neutralKey] = null; saveSettings(); updateNeutralUI();
+  });
+}
+ui.selSmile.addEventListener("change", () => {
+  settings.smileName = ui.selSmile.value; saveSettings();
+  state.wSmoothed = null;
+  checkSelections();
+});
+ui.strength.addEventListener("input", () => {
+  settings.strength = +ui.strength.value; ui.strengthOut.textContent = pct(settings.strength); saveSettings();
+});
+ui.threshold.addEventListener("input", () => {
+  settings.threshold = +ui.threshold.value; ui.thresholdOut.textContent = pct(settings.threshold); saveSettings();
+});
+ui.smoothing.addEventListener("input", () => {
+  settings.smoothing = +ui.smoothing.value; ui.smoothingOut.textContent = pct(settings.smoothing); saveSettings();
+});
+ui.btnCopyUrl.addEventListener("click", async () => {
+  const done = () => { ui.btnCopyUrl.textContent = "コピーしました"; setTimeout(() => { ui.btnCopyUrl.textContent = "コピー"; }, 1500); };
+  try { await navigator.clipboard.writeText(ui.pageUrl.value); done(); return; } catch (e) { /* 下の方法で試す */ }
+  ui.pageUrl.select();
+  try { if (document.execCommand("copy")) { done(); return; } } catch (e) { /* 無視 */ }
+  ui.btnCopyUrl.textContent = "選択したので Ctrl+C でコピー";
+});
+
+/* ====================== 起動 ====================== */
+reflectSettings();
+updateButtons();
+updateNeutralUI();
+startTicker(TICK_MS, tick);
+requestAnimationFrame(render);
+if (settings.autoConnect) { state.wantConnected = true; startSession(); }
+</script>
+</body>
+</html>

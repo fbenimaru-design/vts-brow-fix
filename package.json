@@ -1,0 +1,21 @@
+{
+  "name": "vts-brow-fix",
+  "version": "1.0.0",
+  "description": "",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "mock": "node test/mock-vts.js 8001"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "playwright": "^1.66.0",
+    "ws": "^8.23.2"
+  },
+  "private": true
+}
