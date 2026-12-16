@@ -6,287 +6,306 @@
 <title>困り眉ストッパー（VTube Studio用）</title>
 <style>
   :root {
-    --bg: #f6f4f1;
-    --card: #ffffff;
-    --ink: #2b2a28;
-    --sub: #6b6862;
-    --line: #e4e0da;
-    --accent: #d9577c;
-    --accent-ink: #ffffff;
-    --ok: #2f8f5b;
-    --warn: #b7791f;
-    --err: #c2413b;
-    --bar-bg: #efebe6;
-    --brow: #7a8bd6;
-    --smile: #f0a43a;
-    --out: #d9577c;
-    --radius: 12px;
+    /* べにまる海牛のブランドカラー */
+    --teal: #4fc0b9;
+    --teal-soft: #d6f1f2;     /* 明るく青寄りの淡いティール */
+    --teal-deep: #2e8fa6;     /* 線・文字用の濃いティール（青寄り） */
+    --pink: #feaac3;
+    --pink-soft: #ffe3ec;
+    --gray: #b5c0bd;
+    --ink: #535452;
+    --ink-strong: #22373c;    /* ボタン上の文字など、コントラストが要る所 */
+    --yellow: #ded1a2;
+    --err: #a3304f;
+    --card: rgba(255, 255, 255, 0.82);
+    --radius: 18px;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
+  html { background: #f7c4cb; }
   body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
+    margin: 0; min-height: 100vh; color: var(--ink);
+    background: linear-gradient(165deg, #feefdc 0%, #f7c4cb 100%);
+    font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", "Hiragino Sans", system-ui, sans-serif;
+    font-size: 15px; line-height: 1.5;
   }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
-  header h1 { font-size: 22px; margin: 0 0 2px; }
-  header p { margin: 0 0 16px; color: var(--sub); font-size: 13px; }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 16px 18px;
-    margin-bottom: 14px;
-  }
-  .card h2 { font-size: 16px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
-  .num {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; border-radius: 50%;
-    background: var(--ink); color: #fff; font-size: 12px; flex: none;
-  }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .grow { flex: 1 1 auto; min-width: 0; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-  @media (max-width: 560px) { .pair { grid-template-columns: 1fr; } }
-  label.field { display: block; margin: 8px 0 12px; min-width: 0; }
-  label.field > span { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
-  label.field small, .hint { color: var(--sub); font-size: 12.5px; }
-  select, input[type=number], input[type=text] {
-    font: inherit; color: inherit;
-    border: 1px solid var(--line); border-radius: 8px;
-    padding: 7px 10px; background: #fff; max-width: 100%;
-  }
-  select { width: 100%; }
-  input[type=number] { width: 100px; }
-  button {
-    font: inherit; cursor: pointer;
-    border-radius: 8px; border: 1px solid var(--line);
-    padding: 7px 16px; background: #fff; color: var(--ink);
-  }
-  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-  button:disabled { opacity: .45; cursor: default; }
-  button.small { padding: 3px 10px; font-size: 13px; flex: none; }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 14px 16px 40px; }
+  button, select, input { font: inherit; color: inherit; }
+  code { font-family: Consolas, "Cascadia Mono", Menlo, monospace; }
 
+  /* ヘッダー */
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  h1 { margin: 0; font-size: 19px; font-weight: 700; color: var(--ink-strong); flex: 1; letter-spacing: .02em; }
+  .btn-help {
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    padding: 8px 16px; border-radius: 999px; background: var(--card);
+    border: 2px solid var(--teal); color: var(--ink-strong); font-weight: 700;
+  }
+  .btn-help:hover { background: var(--teal-soft); }
+
+  .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin: 0 0 14px; box-shadow: 0 2px 10px rgba(160, 90, 100, .10); }
+
+  /* 接続 */
+  .connect { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .btn-big {
+    min-width: 150px; min-height: 56px; padding: 0 28px; border-radius: 999px; border: 0; cursor: pointer;
+    font-size: 20px; font-weight: 700; letter-spacing: .08em;
+  }
+  #btnConnect { background: var(--teal); color: var(--ink-strong); box-shadow: 0 3px 0 var(--teal-deep); }
+  #btnConnect:hover { filter: brightness(1.05); }
+  #btnConnect:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--teal-deep); }
+  #btnDisconnect { background: #fff; color: var(--ink-strong); border: 2px solid var(--gray); }
+  #btnDisconnect:hover { border-color: var(--pink); }
+  .btn-big[hidden] { display: none; }
+  .btn-big:disabled { opacity: .45; cursor: default; }
+  .state { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .status {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 3px 12px; border-radius: 999px;
-    background: #eee; font-size: 13.5px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 16px; color: var(--ink-strong);
   }
-  .status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #999; }
-  .status[data-kind=ok] { background: #e3f4ea; color: var(--ok); }
-  .status[data-kind=ok]::before { background: var(--ok); }
-  .status[data-kind=wait] { background: #fbf1df; color: var(--warn); }
-  .status[data-kind=wait]::before { background: var(--warn); }
-  .status[data-kind=err] { background: #fbe5e3; color: var(--err); }
-  .status[data-kind=err]::before { background: var(--err); }
-
-  .msg { margin: 10px 0 0; padding: 9px 12px; border-radius: 8px; font-size: 13.5px; white-space: pre-line; }
+  .status::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--gray); flex: none; }
+  .status[data-kind="ok"]::before { background: var(--teal); box-shadow: 0 0 0 4px var(--teal-soft); }
+  .status[data-kind="wait"]::before { background: var(--yellow); box-shadow: 0 0 0 4px #f3ecd2; }
+  .status[data-kind="err"]::before { background: var(--err); }
+  .rate { font-size: 13px; color: var(--ink); }
+  .rate:empty { display: none; }
+  .msg { font-size: 14px; white-space: pre-line; }
   .msg:empty { display: none; }
-  .msg.err { background: #fbe5e3; color: #8e2b26; }
-  .msg.info { background: #fbf1df; color: #7a5212; }
+  .msg.info { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: #f5efd9; color: var(--ink-strong); }
+  .msg.err { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--pink-soft); color: var(--err); font-weight: 600; }
 
-  .strength { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
-  .strength input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
-  .strength output { font-size: 20px; font-weight: 700; width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
-  input[type=range] { accent-color: var(--accent); }
+  /* 顔 */
+  .face-card { position: relative; padding: 12px; }
+  .face { position: relative; width: 100%; max-width: 520px; margin: 0 auto; }
+  .face svg { display: block; width: 100%; height: auto; }
+  .face .outline { fill: #fff8f1; stroke: var(--gray); stroke-width: 3; }
+  .face .line { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+  .face .cheek { fill: var(--pink); opacity: .45; }
+  .brow-shape { fill: none; stroke: var(--gray); stroke-width: 9; stroke-linecap: round; stroke-dasharray: 2 14;
+    transition: stroke .15s, stroke-width .15s, filter .15s; }
+  .brow-shape.on { stroke: var(--teal-deep); stroke-dasharray: none; }
+  .brow-shape.moving { stroke: #f27fa3; stroke-width: 13; filter: drop-shadow(0 0 6px var(--pink)); }
 
-  .meter { margin: 8px 0 12px; min-width: 0; }
-  .meter .head { display: flex; justify-content: space-between; font-size: 13.5px; gap: 8px; }
-  .meter .head b { font-weight: 600; }
-  .meter .head .val { font-variant-numeric: tabular-nums; color: var(--sub); }
-  .bar { position: relative; height: 16px; border-radius: 8px; background: var(--bar-bg); overflow: hidden; margin-top: 3px; }
-  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 8px; }
-  .bar .tick { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); opacity: .55; display: none; }
-  .bar.brow .fill { background: var(--brow); }
-  .bar.smile .fill { background: var(--smile); }
-  .bar.out .fill { background: var(--out); }
-  .legend { font-size: 12px; color: var(--sub); }
-  .legend i { display: inline-block; width: 2px; height: 11px; background: var(--ink); opacity: .55; vertical-align: -1px; margin: 0 4px 0 0; }
-  .effect { font-size: 13.5px; margin-top: 2px; }
-  .effect b { color: var(--accent); font-variant-numeric: tabular-nums; }
-  .group-label { font-size: 12px; color: var(--sub); margin: 4px 0 -4px; }
+  .slot { position: absolute; transform: translate(-50%, 0); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .slot.brow { top: 6%; width: 46%; }
+  .slot.brow.screen-left { left: 25%; }
+  .slot.brow.screen-right { left: 75%; }
+  .slot.mouth { left: 50%; top: 77%; width: 64%; flex-direction: row; gap: 6px; }
+  .slot select {
+    width: 100%; min-width: 0; height: 40px; padding: 0 8px; border-radius: 12px; cursor: pointer;
+    border: 2px solid var(--teal); background: #fff; color: var(--ink-strong); font-size: 14px; font-weight: 600;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .slot select:disabled { border-color: var(--gray); color: #8a918f; cursor: default; background: #fbfbfa; }
+  .slot select.bad { border-color: var(--err); box-shadow: 0 0 0 3px var(--pink-soft); }
+  .slot.moving select { border-color: #f27fa3; box-shadow: 0 0 0 4px var(--pink-soft); }
+  .out-name { font-size: 12px; color: var(--teal-deep); background: rgba(255,255,255,.9); padding: 0 6px; border-radius: 6px; white-space: nowrap; }
+  .out-name::before { content: "→ "; color: var(--gray); }
+  .mouth-label { flex: none; font-size: 13px; font-weight: 700; color: var(--ink-strong); background: var(--pink); padding: 2px 10px; border-radius: 999px; }
+  .btn-small {
+    padding: 4px 12px; border-radius: 999px; border: 1.5px solid var(--gray); background: #fff; color: var(--ink-strong);
+    font-size: 13px; cursor: pointer;
+  }
+  .btn-small:hover:not(:disabled) { border-color: var(--teal); }
+  .btn-small:disabled { opacity: .45; cursor: default; }
+  .face-tools { display: flex; justify-content: flex-end; margin-top: 6px; }
 
-  details.card > summary { cursor: pointer; font-weight: 600; font-size: 15px; list-style: none; }
+  /* 強さ */
+  .strength-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .strength-head label { font-size: 17px; font-weight: 700; color: var(--ink-strong); }
+  #strengthOut { font-size: 24px; font-weight: 700; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+  input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; width: 100%; cursor: pointer; }
+  input[type=range]:disabled { cursor: default; opacity: .45; }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 10px; border-radius: 999px;
+    background: linear-gradient(to right, var(--teal) 0 var(--p, 50%), #e4e9e8 var(--p, 50%) 100%);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 24px; height: 24px; margin-top: -7px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--teal-deep); box-shadow: 0 1px 4px rgba(0,0,0,.2);
+  }
+  input[type=range]::-moz-range-track { height: 10px; border-radius: 999px; background: #e4e9e8; }
+  input[type=range]::-moz-range-progress { height: 10px; border-radius: 999px; background: var(--teal); }
+  input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 3px solid var(--teal-deep); }
+  input[type=range]:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; border-radius: 8px; }
+  #strength { height: 48px; }
+  #strength::-webkit-slider-runnable-track { height: 14px; }
+  #strength::-webkit-slider-thumb { width: 40px; height: 40px; margin-top: -13px; border-width: 4px; }
+  #strength::-moz-range-thumb { width: 34px; height: 34px; }
+  .effect { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .effect .bar { flex: 1; height: 10px; }
+  .effect b { min-width: 3.2em; text-align: right; color: var(--ink-strong); font-variant-numeric: tabular-nums; }
+
+  /* 詳細設定 */
+  details.card > summary { cursor: pointer; font-weight: 700; color: var(--ink-strong); font-size: 16px; list-style: none; display: flex; align-items: center; gap: 8px; }
   details.card > summary::-webkit-details-marker { display: none; }
-  details.card > summary::before { content: "▶"; display: inline-block; font-size: 11px; margin-right: 8px; transition: transform .15s; }
+  details.card > summary::before { content: "▸"; color: var(--teal-deep); transition: transform .15s; }
   details.card[open] > summary::before { transform: rotate(90deg); }
-  details.card[open] > summary { margin-bottom: 8px; }
-  .slider-row { display: flex; align-items: center; gap: 10px; }
-  .slider-row input[type=range] { flex: 1; min-width: 0; }
-  .slider-row output { width: 52px; text-align: right; font-variant-numeric: tabular-nums; flex: none; }
+  details.card[open] > summary { margin-bottom: 12px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .col { min-width: 0; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.6); }
+  .col-head { font-size: 13px; margin-bottom: 6px; }
+  .col-head code { color: var(--teal-deep); font-weight: 700; }
+  .field { display: block; margin: 0 0 12px; }
+  .field > span { display: block; font-size: 13px; font-weight: 700; color: var(--ink-strong); margin-bottom: 2px; }
+  .slider-row { display: flex; align-items: center; gap: 8px; }
+  .slider-row input[type=range] { flex: 1; min-width: 0; height: 28px; }
+  .slider-row output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+  .meter { margin: 6px 0; }
+  .meter .head { display: flex; justify-content: space-between; font-size: 12px; }
+  .meter .val { font-variant-numeric: tabular-nums; }
+  .bar { position: relative; height: 12px; border-radius: 999px; background: #e9eeed; overflow: hidden; }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; }
+  .bar .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); display: none; }
+  .bar.brow .fill { background: var(--gray); }
+  .bar.out .fill { background: var(--teal); }
+  .bar.smile .fill, .effect .fill { background: var(--pink); }
+  .advanced-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin-top: 4px; }
+  .port-row { display: flex; align-items: center; gap: 8px; }
+  #port { width: 7em; padding: 6px 8px; border-radius: 10px; border: 2px solid var(--gray); background: #fff; }
+  #port:disabled { opacity: .55; }
 
-  ol.steps { margin: 0; padding-left: 1.4em; }
-  ol.steps li { margin-bottom: 6px; }
-  code { background: #f1ede8; border-radius: 5px; padding: 1px 6px; font-family: Consolas, Menlo, monospace; font-size: 13.5px; }
-  .paramname { font-weight: 700; user-select: all; }
-  h3 { font-size: 14.5px; margin: 16px 0 6px; }
-  .keep { margin: 0; padding-left: 1.2em; }
-  .keep li { margin-bottom: 4px; }
-  .path { display: flex; gap: 8px; margin: 6px 0 4px; }
-  .path input { flex: 1; min-width: 0; font-family: Consolas, Menlo, monospace; font-size: 12.5px; }
-  footer { color: var(--sub); font-size: 12px; text-align: center; margin-top: 20px; }
-  .rate { font-size: 12px; color: var(--sub); font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) {
+    .wrap { padding: 10px 10px 30px; }
+    .card { padding: 12px; }
+    .btn-big { min-width: 0; flex: 1; }
+    .pair, .advanced-row { grid-template-columns: 1fr; }
+    .slot select { font-size: 13px; height: 36px; padding: 0 4px; }
+    .out-name { font-size: 11px; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>困り眉ストッパー</h1>
-    <p>笑顔のときに眉が困り眉になってしまうのを、笑顔の量に合わせて自然な位置へ戻すツールです（VTube Studio用）。</p>
+    <a class="btn-help" id="btnHelp" href="#" target="_blank" rel="noopener noreferrer">？ 使い方</a>
   </header>
 
   <!-- 接続 -->
   <section class="card" id="cardConnect">
-    <h2><span class="num">1</span>VTube Studioにつなぐ</h2>
-    <div class="row">
-      <span class="status" id="status" data-kind="">未接続</span>
-      <span class="grow"></span>
-      <label class="hint" for="port">ポート</label>
-      <input type="number" id="port" min="1" max="65535" value="8001">
-      <button class="primary" id="btnConnect">接続</button>
-      <button id="btnDisconnect" disabled>切断</button>
+    <div class="connect">
+      <button class="btn-big" id="btnConnect">接続</button>
+      <button class="btn-big" id="btnDisconnect" hidden disabled>切断</button>
+      <div class="state">
+        <span class="status" id="status" data-kind="">未接続</span>
+        <span class="rate" id="rate"></span>
+      </div>
     </div>
     <div class="msg info" id="msgInfo"></div>
     <div class="msg err" id="msgErr"></div>
   </section>
 
-  <!-- 入力の選択 -->
-  <section class="card" id="cardInputs">
-    <h2><span class="num">2</span>眉と笑顔の入力を選ぶ</h2>
-    <div class="pair">
-      <label class="field">
-        <span>左眉の入力</span>
-        <select id="selBrowL" disabled><option value="">（接続すると一覧が出ます）</option></select>
-      </label>
-      <label class="field">
-        <span>右眉の入力</span>
-        <select id="selBrowR" disabled><option value="">（接続すると一覧が出ます）</option></select>
-      </label>
+  <!-- 顔：眉と笑顔の入力 -->
+  <section class="card face-card" id="cardFace">
+    <div class="face">
+      <svg viewBox="0 0 400 300" aria-hidden="true">
+        <ellipse class="outline" cx="200" cy="162" rx="182" ry="132"/>
+        <!-- 画面の左に見える眉＝モデルの右眉（R）、画面の右に見える眉＝モデルの左眉（L） -->
+        <path class="brow-shape" id="browShapeR" d="M 58 122 Q 100 98 146 112"/>
+        <path class="brow-shape" id="browShapeL" d="M 254 112 Q 300 98 342 122"/>
+        <path class="line" d="M 82 160 Q 102 146 122 160"/>
+        <path class="line" d="M 278 160 Q 298 146 318 160"/>
+        <ellipse class="cheek" cx="84" cy="196" rx="22" ry="12"/>
+        <ellipse class="cheek" cx="316" cy="196" rx="22" ry="12"/>
+        <path class="line" d="M 168 204 Q 200 232 232 204"/>
+      </svg>
+      <div class="slot brow screen-left" id="slotR">
+        <select id="selBrowR" disabled aria-label="画面の左に見える眉の入力"><option value="">接続後に選択</option></select>
+        <code class="out-name" data-out="R"></code>
+      </div>
+      <div class="slot brow screen-right" id="slotL">
+        <select id="selBrowL" disabled aria-label="画面の右に見える眉の入力"><option value="">接続後に選択</option></select>
+        <code class="out-name" data-out="L"></code>
+      </div>
+      <div class="slot mouth" id="slotSmile">
+        <span class="mouth-label">笑顔</span>
+        <select id="selSmile" disabled aria-label="笑顔の入力"><option value="">接続後に選択</option></select>
+      </div>
     </div>
-    <p class="hint" style="margin:-6px 0 10px">モデルで困り眉に動いてしまう眉の入力を選びます。眉の入力が1つしかない場合は、左右に同じ入力を選んでかまいません。</p>
-    <label class="field">
-      <span>抑制に使う入力（例：笑顔）</span>
-      <select id="selSmile" disabled><option value="">（接続すると一覧が出ます）</option></select>
-      <small>この値が大きいほど、左右の眉を中立の位置へ寄せます。</small>
-    </label>
-    <div class="row">
-      <button class="small" id="btnRefresh" disabled>一覧を読み直す</button>
-      <span class="hint">出力先：左 <code class="paramname" data-out="L"></code>／右 <code class="paramname" data-out="R"></code></span>
-    </div>
+    <div class="face-tools"><button class="btn-small" id="btnRefresh" disabled title="VTSの入力一覧を読み直す">↻ 一覧を更新</button></div>
   </section>
 
-  <!-- 強さとメーター -->
+  <!-- 強さ -->
   <section class="card" id="cardStrength">
-    <h2><span class="num">3</span>笑顔を作りながら「強さ」を調整</h2>
-    <div class="strength">
-      <input type="range" id="strength" min="0" max="2" step="0.01" value="1" aria-label="強さ">
+    <div class="strength-head">
+      <label for="strength">強さ</label>
       <output id="strengthOut">100%</output>
     </div>
-    <p class="hint" style="margin:2px 0 6px">0%で何もしません。100%で満面の笑みのときに眉が完全に中立になります。100%を超えると、軽い笑顔でもしっかり戻します。</p>
-
-    <div class="group-label">元の眉</div>
-    <div class="pair">
-      <div class="meter">
-        <div class="head"><b>左眉</b><span class="val" id="valBrowL">—</span></div>
-        <div class="bar brow" id="barBrowL"><div class="fill"></div><div class="tick"></div></div>
-      </div>
-      <div class="meter">
-        <div class="head"><b>右眉</b><span class="val" id="valBrowR">—</span></div>
-        <div class="bar brow" id="barBrowR"><div class="fill"></div><div class="tick"></div></div>
-      </div>
-    </div>
-    <div class="meter">
-      <div class="head"><b>笑顔</b><span class="val" id="valSmile">—</span></div>
-      <div class="bar smile" id="barSmile"><div class="fill"></div><div class="tick"></div></div>
-      <div class="effect">効き具合：<b id="valEffect">0%</b></div>
-    </div>
-    <div class="group-label">出力（モデルに送る眉）</div>
-    <div class="pair">
-      <div class="meter">
-        <div class="head"><b>左出力</b><span class="val" id="valOutL">—</span></div>
-        <div class="bar out" id="barOutL"><div class="fill"></div><div class="tick"></div></div>
-      </div>
-      <div class="meter">
-        <div class="head"><b>右出力</b><span class="val" id="valOutR">—</span></div>
-        <div class="bar out" id="barOutR"><div class="fill"></div><div class="tick"></div></div>
-      </div>
-    </div>
-    <div class="row">
-      <span class="legend"><i></i>眉の線＝中立値／笑顔の線＝効き始め</span>
-      <span class="grow"></span>
-      <span class="rate" id="rate"></span>
+    <input type="range" id="strength" min="0" max="2" step="0.01" value="1">
+    <div class="effect">
+      <span>効き具合</span>
+      <div class="bar" id="barEffect"><div class="fill"></div></div>
+      <b id="valEffect">0%</b>
     </div>
   </section>
 
   <!-- 詳細設定 -->
   <details class="card" id="cardAdvanced">
     <summary>詳細設定</summary>
-    <label class="field">
-      <span>左眉の中立値（左眉をどこへ戻すか）</span>
-      <div class="slider-row">
-        <input type="range" id="neutralL" min="0" max="1" step="0.001" value="0.5" disabled>
-        <output id="neutralOutL">—</output>
-        <button class="small" id="btnNeutralResetL" disabled>既定に戻す</button>
-      </div>
-      <small id="neutralHintL"></small>
-    </label>
-    <label class="field">
-      <span>右眉の中立値（右眉をどこへ戻すか）</span>
-      <div class="slider-row">
-        <input type="range" id="neutralR" min="0" max="1" step="0.001" value="0.5" disabled>
-        <output id="neutralOutR">—</output>
-        <button class="small" id="btnNeutralResetR" disabled>既定に戻す</button>
-      </div>
-      <small id="neutralHintR"></small>
-    </label>
-    <label class="field">
-      <span>効き始めの閾値（左右共通）</span>
-      <div class="slider-row">
-        <input type="range" id="threshold" min="0" max="0.9" step="0.01" value="0.1">
-        <output id="thresholdOut">10%</output>
-      </div>
-      <small>笑顔がこの値を超えてから効き始めます。真顔でも眉が動いてしまうときは上げてください。</small>
-    </label>
-    <label class="field">
-      <span>スムージング（左右共通）</span>
-      <div class="slider-row">
-        <input type="range" id="smoothing" min="0" max="0.95" step="0.01" value="0.3">
-        <output id="smoothingOut">30%</output>
-      </div>
-      <small>効き具合の変化をなめらかにします。上げるほどなめらかですが、反応が遅れます。</small>
-    </label>
-  </details>
-
-  <!-- 使い方 -->
-  <details class="card" id="cardHelp" open>
-    <summary>使い方</summary>
-    <ol class="steps">
-      <li>VTube Studioの設定（歯車アイコン）で「<b>APIを起動</b>」（Start API）をONにします。ポート番号（通常は8001）もここに表示されます。</li>
-      <li>このファイルを開いたまま「<b>接続</b>」を押し、VTube Studioの画面に出るポップアップで<b>許可</b>します。（2回目からは自動でつながります）</li>
-      <li>上の「2」で、<b>左眉・右眉の入力</b>と<b>笑顔の入力</b>を選びます。</li>
-      <li>VTube Studioのモデル設定で、左眉と右眉のパラメータの「入力」を、それぞれ <code class="paramname" data-out="L"></code> と <code class="paramname" data-out="R"></code> に差し替えます。</li>
-      <li>笑顔を作りながら「<b>強さ</b>」を調整します。</li>
-    </ol>
-
-    <h3 id="keepTitle">ブラウザがこのページを止めないようにする（はじめに1回だけ）</h3>
-    <ul class="keep">
-      <li>ブラウザは<b>最小化してかまいません</b>。ただし、<b>このタブは閉じないでください</b>。閉じると眉は元の動きに戻ります。</li>
-      <li>ブラウザの省メモリ機能が、しばらく見ていないタブを止めてしまうことがあります。止められないように、このファイルを例外に登録してください。登録には下のURLを使います。
-        <div class="path">
-          <input type="text" id="pageUrl" readonly aria-label="このファイルのURL">
-          <button class="small" id="btnCopyUrl">コピー</button>
+    <div class="pair">
+      <div class="col" id="colR">
+        <div class="col-head">画面の左の眉 <code data-out="R"></code></div>
+        <label class="field">
+          <span>中立値</span>
+          <div class="slider-row">
+            <input type="range" id="neutralR" min="0" max="1" step="0.001" value="0.5" disabled>
+            <output id="neutralOutR">—</output>
+          </div>
+        </label>
+        <button class="btn-small" id="btnNeutralResetR" disabled>既定に戻す</button>
+        <div class="meter">
+          <div class="head"><span>入力</span><span class="val" id="valBrowR">—</span></div>
+          <div class="bar brow" id="barBrowR"><div class="fill"></div><div class="tick"></div></div>
         </div>
-      </li>
-      <li><b>Edgeの場合（スリープ中のタブ）</b>：右上の「…」（設定など）→「設定」→「システムとパフォーマンス」→「パフォーマンス」を開き、「<b>これらのサイトを常にアクティブに保つ</b>」の「<b>サイトの追加</b>」を押して、コピーしたURLを貼り付けて「追加」を押します。</li>
-      <li><b>Chromeの場合（メモリセーバー）</b>：右上の「︙」→「設定」→「パフォーマンス」を開き、「<b>常にアクティブにするサイト</b>」の「<b>追加</b>」を押します。「サイトを手動で追加」を選び、コピーしたURLを貼り付けて「追加」を押します。</li>
-      <li>うまく登録できないときは、同じ画面でEdgeの「スリープ中のタブ」やChromeの「メモリセーバー」をオフにしてください。</li>
-    </ul>
+        <div class="meter">
+          <div class="head"><span>出力</span><span class="val" id="valOutR">—</span></div>
+          <div class="bar out" id="barOutR"><div class="fill"></div><div class="tick"></div></div>
+        </div>
+      </div>
+      <div class="col" id="colL">
+        <div class="col-head">画面の右の眉 <code data-out="L"></code></div>
+        <label class="field">
+          <span>中立値</span>
+          <div class="slider-row">
+            <input type="range" id="neutralL" min="0" max="1" step="0.001" value="0.5" disabled>
+            <output id="neutralOutL">—</output>
+          </div>
+        </label>
+        <button class="btn-small" id="btnNeutralResetL" disabled>既定に戻す</button>
+        <div class="meter">
+          <div class="head"><span>入力</span><span class="val" id="valBrowL">—</span></div>
+          <div class="bar brow" id="barBrowL"><div class="fill"></div><div class="tick"></div></div>
+        </div>
+        <div class="meter">
+          <div class="head"><span>出力</span><span class="val" id="valOutL">—</span></div>
+          <div class="bar out" id="barOutL"><div class="fill"></div><div class="tick"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="meter">
+      <div class="head"><span>笑顔</span><span class="val" id="valSmile">—</span></div>
+      <div class="bar smile" id="barSmile"><div class="fill"></div><div class="tick"></div></div>
+    </div>
+    <div class="advanced-row">
+      <label class="field">
+        <span>閾値</span>
+        <div class="slider-row">
+          <input type="range" id="threshold" min="0" max="0.9" step="0.01" value="0.1">
+          <output id="thresholdOut">10%</output>
+        </div>
+      </label>
+      <label class="field">
+        <span>スムージング</span>
+        <div class="slider-row">
+          <input type="range" id="smoothing" min="0" max="0.95" step="0.01" value="0.3">
+          <output id="smoothingOut">30%</output>
+        </div>
+      </label>
+    </div>
+    <label class="field port-row">
+      <span style="margin:0">ポート</span>
+      <input type="number" id="port" min="1" max="65535" value="8001">
+    </label>
   </details>
-
-  <footer>Komari Brow Fix ・ 設定はこのブラウザに保存されます</footer>
 </div>
 
 <script>
@@ -303,6 +322,7 @@ const LS_TOKEN = "vtsBrowFix.token";
 const LS_SETTINGS = "vtsBrowFix.settings";
 const ERR_TOKEN_DENIED = 50;                 // ErrorID.TokenRequestDenied
 const ERR_TOKEN_ONGOING = 51;                // ErrorID.TokenRequestCurrentlyOngoing
+const README_URL = "https://github.com/fbenimaru-design/vts-brow-fix#readme"; // 仮。公開時に確定する
 
 /* ====================== 計算（純粋関数） ====================== */
 // BEGIN CORE
@@ -437,20 +457,21 @@ const ui = {
   strength: $("strength"), strengthOut: $("strengthOut"),
   threshold: $("threshold"), thresholdOut: $("thresholdOut"),
   smoothing: $("smoothing"), smoothingOut: $("smoothingOut"),
-  valSmile: $("valSmile"), valEffect: $("valEffect"), barSmile: $("barSmile"), rate: $("rate"),
-  pageUrl: $("pageUrl"), btnCopyUrl: $("btnCopyUrl"),
+  valSmile: $("valSmile"), valEffect: $("valEffect"), barSmile: $("barSmile"), barEffect: $("barEffect"), rate: $("rate"),
+  btnHelp: $("btnHelp"),
 };
-/** 左右の眉ごとの設定キー・出力名・画面要素 */
+/** 左右の眉ごとの設定キー・出力名・画面要素。
+ *  L＝モデルの左眉（顔のイラストでは画面の右）、R＝モデルの右眉（画面の左） */
 const SIDES = ["L", "R"].map((k) => ({
-  key: k, label: k === "L" ? "左眉" : "右眉", out: k === "L" ? OUT_L : OUT_R,
+  key: k, out: k === "L" ? OUT_L : OUT_R,
   nameKey: "brow" + k + "Name", neutralKey: "neutral" + k,
-  sel: $("selBrow" + k), neutral: $("neutral" + k), neutralOut: $("neutralOut" + k),
-  neutralHint: $("neutralHint" + k), btnReset: $("btnNeutralReset" + k),
+  sel: $("selBrow" + k), slot: $("slot" + k), shape: $("browShape" + k),
+  neutral: $("neutral" + k), neutralOut: $("neutralOut" + k), btnReset: $("btnNeutralReset" + k),
   barBrow: $("barBrow" + k), valBrow: $("valBrow" + k), barOut: $("barOut" + k), valOut: $("valOut" + k),
-  outRange: null, lastOut: null,
+  outRange: null, lastOut: null, prevV: null, motion: 0, moving: false,
 }));
 document.querySelectorAll("[data-out]").forEach((el) => { el.textContent = el.dataset.out === "L" ? OUT_L : OUT_R; });
-ui.pageUrl.value = location.href.split("#")[0];
+ui.btnHelp.href = README_URL;
 
 function setStatus(text, kind) { ui.status.textContent = text; ui.status.dataset.kind = kind || ""; }
 function setInfo(text) { ui.msgInfo.textContent = text || ""; }
@@ -489,7 +510,7 @@ async function startSession() {
     await client.connect(url());
   } catch (e) {
     if (sid !== state.sessionId) return;
-    setError("VTube Studioに接続できません（" + url() + "）。\n・VTube Studioが起動しているか\n・設定の「APIを起動」がONになっているか\n・ポート番号がVTSの設定画面の表示と同じか\nを確認してください。");
+    setError("接続できません（" + url() + "）。VTSの「APIを起動」とポート番号を確認してください。");
     scheduleReconnect();
     return;
   }
@@ -498,7 +519,7 @@ async function startSession() {
     if (sid !== state.sessionId) return;
     state.outReady = false;
     if (state.phase !== "denied") {
-      setError("VTube Studioとの接続が切れました。自動でつなぎ直します。");
+      setError("接続が切れました。自動でつなぎ直します。");
       scheduleReconnect();
     }
   };
@@ -531,7 +552,7 @@ async function authenticate(sid) {
   if (sid !== state.sessionId) throw new Error("中断");
   state.phase = "waiting";
   setStatus("VTSで許可を待っています", "wait");
-  setInfo("VTube Studioの画面に許可を求めるポップアップが出ています。「許可」（Allow）を押してください。");
+  setInfo("VTSのポップアップで「許可」を押してください。");
   updateButtons();
   const t = await client.request("AuthenticationTokenRequest",
     { pluginName: PLUGIN_NAME, pluginDeveloper: PLUGIN_DEVELOPER }, 0);
@@ -555,12 +576,12 @@ function handleSessionError(e) {
     client.close();
     setStatus("許可されませんでした", "err");
     setInfo("");
-    setError("VTube Studioでプラグインが許可されませんでした。もう一度「接続」を押し、ポップアップで「許可」を押してください。");
+    setError("許可されませんでした。もう一度「接続」を押してください。");
     updateButtons();
     return;
   }
   if (e instanceof VTSError && e.errorID === ERR_TOKEN_ONGOING) {
-    setInfo("VTube Studioに許可のポップアップが出たままです。VTSの画面で「許可」を押してください。");
+    setInfo("VTSのポップアップで「許可」を押してください。");
   }
   if (!client.isOpen) return; // oncloseで再接続済み
   setError("エラー：" + (e && e.message ? e.message : String(e)));
@@ -596,6 +617,8 @@ function updateButtons() {
   const active = state.phase !== "idle" && state.phase !== "denied";
   ui.btnConnect.disabled = active;
   ui.btnDisconnect.disabled = !active;
+  ui.btnConnect.hidden = active;
+  ui.btnDisconnect.hidden = !active;
   ui.port.disabled = active;
   const ok = state.phase === "connected" && state.params.size > 0;
   for (const s of SIDES) s.sel.disabled = !ok;
@@ -630,7 +653,7 @@ async function loadParamList() {
 function fillSelect(sel, current) {
   sel.textContent = "";
   const head = document.createElement("option");
-  head.value = ""; head.textContent = "（選んでください）";
+  head.value = ""; head.textContent = sel === ui.selSmile ? "笑顔の入力を選ぶ" : "眉の入力を選ぶ";
   sel.appendChild(head);
   const groups = [["VTSの標準入力", false], ["カスタムパラメータ", true]];
   for (const [label, custom] of groups) {
@@ -641,7 +664,8 @@ function fillSelect(sel, current) {
     for (const p of list) {
       const o = document.createElement("option");
       o.value = p.name;
-      o.textContent = p.name + "（" + fmt(p.min) + "〜" + fmt(p.max) + "）" + (custom && p.addedBy ? " ・" + p.addedBy : "");
+      o.textContent = p.name; // 欄が狭いので名前だけ。範囲は title で見られる
+      o.title = fmt(p.min) + "〜" + fmt(p.max) + (custom && p.addedBy ? " ・" + p.addedBy : "");
       g.appendChild(o);
     }
     sel.appendChild(g);
@@ -657,19 +681,25 @@ function fillSelect(sel, current) {
 /** 選択が揃っていて矛盾がなければ true。警告は画面に出す */
 function checkSelections() {
   const msgs = [];
+  const bad = new Set();
   const sm = settings.smileName;
+  const missing = [];
   for (const s of SIDES) {
     const n = settings[s.nameKey];
-    if (n && !state.params.has(n)) msgs.push(s.label + "の入力「" + n + "」がVTSに見つかりません。選び直してください。");
+    if (n && !state.params.has(n)) { bad.add(s.sel); if (!missing.includes(n)) missing.push(n); }
   }
-  if (sm && !state.params.has(sm)) msgs.push("笑顔の入力「" + sm + "」がVTSに見つかりません。選び直してください。");
+  if (sm && !state.params.has(sm)) { bad.add(ui.selSmile); if (!missing.includes(sm)) missing.push(sm); }
+  for (const n of missing) msgs.push("入力「" + n + "」がVTSに見つかりません。選び直してください。");
   // 左右に同じ入力はOK。眉と笑顔が同じときだけ警告する
-  for (const s of SIDES) {
-    if (sm && settings[s.nameKey] === sm) msgs.push(s.label + "と笑顔に同じ入力が選ばれています。別々の入力を選んでください。");
+  const same = SIDES.filter((s) => sm && settings[s.nameKey] === sm);
+  if (same.length) {
+    same.forEach((s) => bad.add(s.sel)); bad.add(ui.selSmile);
+    msgs.push("眉と笑顔に同じ入力が選ばれています。");
   }
+  for (const sel of [ui.selSmile, ...SIDES.map((s) => s.sel)]) sel.classList.toggle("bad", bad.has(sel));
   const complete = SIDES.every((s) => !!settings[s.nameKey]) && !!sm;
   if (state.phase === "connected") {
-    if (!msgs.length && !complete) setInfo("「2」で左眉・右眉・笑顔の入力をすべて選ぶと、送信が始まります。");
+    if (!msgs.length && !complete) setInfo("眉2つと笑顔の入力をすべて選ぶと動き始めます。");
     else setInfo("");
   }
   setError(msgs.join("\n"));
@@ -721,7 +751,7 @@ function updateNeutralUI() {
     const r = browRange(side);
     if (!r) {
       side.neutral.disabled = true; side.btnReset.disabled = true; side.neutralOut.textContent = "—";
-      side.neutralHint.textContent = side.label + "の入力を選ぶと調整できます。既定ではその入力の初期値を使います。";
+      paintRange(side.neutral);
       continue;
     }
     side.neutral.disabled = false;
@@ -729,11 +759,9 @@ function updateNeutralUI() {
     const v = neutralValue(side);
     side.neutral.value = v;
     side.neutralOut.textContent = fmt(v);
-    const manual = settings[side.neutralKey] !== null;
-    side.btnReset.disabled = !manual;
-    side.neutralHint.textContent = manual
-      ? "手動で設定中です。「既定に戻す」で入力の初期値（" + fmt(r.def) + "）に戻ります。"
-      : "いまは入力の初期値（" + fmt(r.def) + "）を使っています。";
+    side.btnReset.disabled = settings[side.neutralKey] === null;
+    side.btnReset.title = "入力の初期値（" + fmt(r.def) + "）に戻す";
+    paintRange(side.neutral);
   }
 }
 
@@ -763,7 +791,7 @@ function readInputs() {
     if (!client.isOpen) return;
     state.readErrors++;
     if (state.readErrors === 3) {
-      setError("入力の値を読めません：" + (e && e.message ? e.message : "") + "\n入力の選択が正しいか確認し、「一覧を読み直す」を押してください。");
+      setError("入力の値を読めません。「一覧を更新」を押して選び直してください。");
     }
   });
 }
@@ -837,11 +865,34 @@ function setBar(bar, frac, tickFrac) {
   if (tickFrac === null || tickFrac === undefined || !isFinite(tickFrac)) { t.style.display = "none"; }
   else { t.style.display = "block"; t.style.left = "calc(" + (clamp(tickFrac, 0, 1) * 100) + "% - 1px)"; }
 }
+/** スライダーの塗り（つまみの左側）を値に合わせる */
+function paintRange(el) {
+  const min = +el.min, max = +el.max, v = +el.value;
+  el.style.setProperty("--p", (max > min ? clamp((v - min) / (max - min), 0, 1) * 100 : 0) + "%");
+}
+/** 選んだ入力が動いたら、その側の眉と欄をハイライトする */
+function updateMotion(side, v, r) {
+  if (!v || !r) { side.prevV = null; side.motion = 0; }
+  else {
+    const d = side.prevV === null ? 0 : Math.abs(v.value - side.prevV) / (r.max - r.min);
+    side.prevV = v.value;
+    side.motion = side.motion * 0.85 + d;
+  }
+  // 入るときと消えるときで閾値を変えて、ちらつきを抑える
+  const moving = side.moving ? side.motion > 0.03 : side.motion > 0.08;
+  if (moving !== side.moving) {
+    side.moving = moving;
+    side.slot.classList.toggle("moving", moving);
+    side.shape.classList.toggle("moving", moving);
+  }
+}
 function render() {
   const connected = state.phase === "connected";
   for (const side of SIDES) {
     const r = browRange(side);
     const v = connected ? state.vals.get(settings[side.nameKey]) : null;
+    side.shape.classList.toggle("on", connected && !!settings[side.nameKey]);
+    updateMotion(side, v, r);
     if (v && r) {
       const span = r.max - r.min, n = neutralValue(side);
       setBar(side.barBrow, (v.value - r.min) / span, (n - r.min) / span);
@@ -861,7 +912,9 @@ function render() {
     setBar(ui.barSmile, ss > 0 ? (sm.value - sm.min) / ss : 0, settings.threshold);
     ui.valSmile.textContent = fmt(sm.value);
   } else { setBar(ui.barSmile, 0, null); ui.valSmile.textContent = "—"; }
-  ui.valEffect.textContent = state.sending ? pct(state.lastW) : "0%";
+  const w = state.sending ? state.lastW : 0;
+  ui.valEffect.textContent = pct(w);
+  ui.barEffect.querySelector(".fill").style.width = (clamp(w, 0, 1) * 100) + "%";
   ui.rate.textContent = state.sending && state.rate ? "送信中 " + Math.round(state.rate) + "回/秒" : "";
   requestAnimationFrame(render);
 }
@@ -872,6 +925,7 @@ function reflectSettings() {
   ui.strength.value = settings.strength; ui.strengthOut.textContent = pct(settings.strength);
   ui.threshold.value = settings.threshold; ui.thresholdOut.textContent = pct(settings.threshold);
   ui.smoothing.value = settings.smoothing; ui.smoothingOut.textContent = pct(settings.smoothing);
+  [ui.strength, ui.threshold, ui.smoothing].forEach(paintRange);
 }
 
 ui.btnConnect.addEventListener("click", () => {
@@ -910,20 +964,13 @@ ui.selSmile.addEventListener("change", () => {
   checkSelections();
 });
 ui.strength.addEventListener("input", () => {
-  settings.strength = +ui.strength.value; ui.strengthOut.textContent = pct(settings.strength); saveSettings();
+  settings.strength = +ui.strength.value; ui.strengthOut.textContent = pct(settings.strength); paintRange(ui.strength); saveSettings();
 });
 ui.threshold.addEventListener("input", () => {
-  settings.threshold = +ui.threshold.value; ui.thresholdOut.textContent = pct(settings.threshold); saveSettings();
+  settings.threshold = +ui.threshold.value; ui.thresholdOut.textContent = pct(settings.threshold); paintRange(ui.threshold); saveSettings();
 });
 ui.smoothing.addEventListener("input", () => {
-  settings.smoothing = +ui.smoothing.value; ui.smoothingOut.textContent = pct(settings.smoothing); saveSettings();
-});
-ui.btnCopyUrl.addEventListener("click", async () => {
-  const done = () => { ui.btnCopyUrl.textContent = "コピーしました"; setTimeout(() => { ui.btnCopyUrl.textContent = "コピー"; }, 1500); };
-  try { await navigator.clipboard.writeText(ui.pageUrl.value); done(); return; } catch (e) { /* 下の方法で試す */ }
-  ui.pageUrl.select();
-  try { if (document.execCommand("copy")) { done(); return; } } catch (e) { /* 無視 */ }
-  ui.btnCopyUrl.textContent = "選択したので Ctrl+C でコピー";
+  settings.smoothing = +ui.smoothing.value; ui.smoothingOut.textContent = pct(settings.smoothing); paintRange(ui.smoothing); saveSettings();
 });
 
 /* ====================== 起動 ====================== */

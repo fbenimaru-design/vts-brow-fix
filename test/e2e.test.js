@@ -35,11 +35,13 @@ async function openPage(ctx, port) {
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.goto(FILE_URL);
-  if (port) await page.fill("#port", String(port));
+  if (port) await setPort(page, port);
   page.errors = errors;
   return page;
 }
 const status = (page) => page.textContent("#status");
+// ポート欄は閉じた「詳細設定」の中にあるので、値を直接入れる
+const setPort = (page, port) => page.$eval("#port", (e, v) => { e.value = v; }, String(port));
 const setRange = (page, sel, v) => page.$eval(sel, (e, v) => { e.value = v; e.dispatchEvent(new Event("input")); }, v);
 const lastOf = (mock, id) => { const x = [...mock.injects].reverse().find((i) => i.id === id); return x ? x.value : undefined; };
 async function connect(page) {
@@ -394,9 +396,11 @@ test("入力の選択が無効（見つからない・眉と笑顔が同じ・�
     await page.evaluate(() => localStorage.setItem("vtsBrowFix.settings",
       JSON.stringify({ browLName: "GoneParam", browRName: "BrowRightY", smileName: "MouthSmile", port: 1 })));
     await page.reload();
-    await page.fill("#port", String(mock.port));
+    await setPort(page, mock.port);
     await connect(page);
-    await until(async () => /左眉の入力「GoneParam」がVTSに見つかりません/.test(await page.textContent("#msgErr")), 3000, "見つからない表示");
+    await until(async () => /入力「GoneParam」がVTSに見つかりません/.test(await page.textContent("#msgErr")), 3000, "見つからない表示");
+    assert.ok(await page.$eval("#selBrowL", (e) => e.classList.contains("bad")), "該当の欄を赤枠にする");
+    assert.ok(!(await page.$eval("#selBrowR", (e) => e.classList.contains("bad"))));
     let n = mock.injects.length;
     await sleep(400);
     assert.equal(mock.injects.length, n, "見つからない入力では送らない");
@@ -404,7 +408,8 @@ test("入力の選択が無効（見つからない・眉と笑顔が同じ・�
     // 右眉と笑顔が同じ → 警告して送らない
     await page.selectOption("#selBrowL", "BrowLeftY");
     await page.selectOption("#selBrowR", "MouthSmile");
-    assert.match(await page.textContent("#msgErr"), /右眉と笑顔に同じ入力/);
+    assert.match(await page.textContent("#msgErr"), /眉と笑顔に同じ入力/);
+    assert.deepEqual(await page.evaluate(() => ["selBrowL", "selBrowR", "selSmile"].map((id) => document.getElementById(id).classList.contains("bad"))), [false, true, true]);
     n = mock.injects.length;
     await sleep(400);
     assert.equal(mock.injects.length, n, "眉と笑顔が同じなら送らない");
@@ -412,6 +417,7 @@ test("入力の選択が無効（見つからない・眉と笑顔が同じ・�
     // 未選択 → 案内を出して送らない
     await page.selectOption("#selBrowR", "");
     assert.equal(await page.textContent("#msgErr"), "");
+    assert.equal(await page.$$eval("select.bad", (es) => es.length), 0);
     assert.match(await page.textContent("#msgInfo"), /すべて選ぶと/);
     n = mock.injects.length;
     await sleep(400);
@@ -424,31 +430,80 @@ test("入力の選択が無効（見つからない・眉と笑顔が同じ・�
   } finally { await ctx.close(); await mock.stop(); }
 });
 
-test("スリープ対策の案内とURLのコピー欄", async () => {
+test("使い方はREADMEへ：画面には「使い方」ボタンだけ、READMEにスリープ対策", async () => {
   const ctx = await browser.newContext();
   try {
     const page = await openPage(ctx);
-    const help = await page.textContent("#cardHelp");
-    assert.match(help, /KomariBrowFixL/);
-    assert.match(help, /KomariBrowFixR/);
-    assert.match(help, /最小化してかまいません/);
-    assert.match(help, /このタブは閉じないでください/);
-    assert.match(help, /これらのサイトを常にアクティブに保つ/);
-    assert.match(help, /常にアクティブにするサイト/);
-    assert.equal(await page.inputValue("#pageUrl"), FILE_URL);
+    const help = page.locator("#btnHelp");
+    assert.equal(await help.textContent(), "？ 使い方");
+    assert.match(await help.getAttribute("href"), /^https:\/\/github\.com\/.+#readme$/);
+    assert.equal(await help.getAttribute("target"), "_blank");
+    // 画面に説明文を置かない：手順やスリープ対策の文が無い
+    const text = await page.innerText("body");
+    for (const s of ["APIを起動", "最小化", "常にアクティブ", "使い方の手順"]) assert.ok(!text.includes(s), s);
+    // 詳細設定は初期状態で閉じている
+    assert.equal(await page.$eval("#cardAdvanced", (e) => e.open), false);
+    // 出力先の名前は眉の欄の近くに出す
+    assert.equal(await page.textContent("#slotL .out-name"), "KomariBrowFixL");
+    assert.equal(await page.textContent("#slotR .out-name"), "KomariBrowFixR");
+    // README に手順とスリープ対策が移っている
+    const readme = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8");
+    for (const s of ["KomariBrowFixL", "KomariBrowFixR", "最小化してかまいません", "このタブは閉じないでください",
+      "これらのサイトを常にアクティブに保つ", "常にアクティブにするサイト", "APIを起動"]) assert.ok(readme.includes(s), "README: " + s);
   } finally { await ctx.close(); }
+});
+
+test("選んだ入力が動くと、その側の眉と欄だけハイライトする", async () => {
+  const mock = await new MockVTS({ port: 0 }).start();
+  const ctx = await browser.newContext();
+  try {
+    const page = await openPage(ctx, mock.port);
+    await connectAndSelect(page, mock);
+    const lit = () => page.evaluate(() => ["L", "R"].map((k) =>
+      document.getElementById("slot" + k).classList.contains("moving") && document.getElementById("browShape" + k).classList.contains("moving")));
+    await sleep(300);
+    assert.deepEqual(await lit(), [false, false], "動かなければハイライトしない");
+    // 右眉の入力（BrowRightY ＝ 画面の左の欄）だけ動かす
+    let t = 0;
+    const timer = setInterval(() => { t += 0.05; mock.setValue("BrowRightY", 0.5 + 0.4 * Math.sin(t * 6)); }, 33);
+    try {
+      await until(async () => { const v = await lit(); return !v[0] && v[1]; }, 2000, "R側だけ点灯");
+      // 画面の左にある欄がR（KomariBrowFixR）であること
+      const xs = await page.$$eval("#slotR, #slotL", (es) => es.map((e) => e.getBoundingClientRect().left));
+      assert.ok(xs[0] < xs[1], "Rの欄が画面の左");
+    } finally { clearInterval(timer); }
+    await until(async () => { const v = await lit(); return !v[0] && !v[1]; }, 3000, "止まったら消える");
+    assert.deepEqual(page.errors, []);
+  } finally { await ctx.close(); await mock.stop(); }
 });
 
 test("UIが崩れない（PC幅・狭い幅）", async () => {
   const mock = await new MockVTS({ port: 0 }).start();
+  const timers = [];
+  try {
   for (const [name, vp] of [["desktop", { width: 1280, height: 800 }], ["narrow", { width: 380, height: 800 }]]) {
     const ctx = await browser.newContext({ viewport: vp });
     try {
       const page = await openPage(ctx, mock.port);
       await page.screenshot({ path: path.join(SHOTS, name + "-initial.png"), fullPage: true });
+      mock.setValue("MouthSmile", 0.7); mock.setValue("BrowRightY", 0.3);
       await connectAndSelect(page, mock);
+      // 片眉を上げている状態（ハイライト表示）を撮る
+      let t = 0;
+      const timer = setInterval(() => { t += 0.05; mock.setValue("BrowLeftY", 0.5 + 0.4 * Math.sin(t * 6)); }, 33);
+      timers.push(timer);
+      await until(() => page.$eval("#slotL", (e) => e.classList.contains("moving")), 2000, "ハイライト");
+      // 欄どうしが重ならず、顔の中に収まる
+      const boxes = await page.evaluate(() => ["#slotR", "#slotL", "#slotSmile", ".face"].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
+      const [bR, bL, bS, face] = boxes;
+      assert.ok(bR[2] <= bL[0], name + " 眉の欄が重ならない");
+      for (const b of [bR, bL, bS]) assert.ok(b[0] >= face[0] - 0.5 && b[2] <= face[2] + 0.5 && b[1] >= face[1] - 0.5 && b[3] <= face[3] + 0.5, name + " 顔の中");
+      await sleep(400); // ハイライトの色の切り替わりを待つ
+      await page.mouse.move(0, 0);
+      await page.screenshot({ path: path.join(SHOTS, name + "-connected.png"), fullPage: true });
+      clearInterval(timer);
+      mock.setValue("BrowLeftY", 0.15);
       await page.click("#cardAdvanced summary");
-      mock.setValue("MouthSmile", 0.7); mock.setValue("BrowLeftY", 0.15); mock.setValue("BrowRightY", 0.3);
       await sleep(600);
       const overflow = await page.evaluate(() => {
         const bad = [];
@@ -460,9 +515,9 @@ test("UIが崩れない（PC幅・狭い幅）", async () => {
         return bad;
       });
       assert.deepEqual(overflow, [], name);
-      await page.screenshot({ path: path.join(SHOTS, name + "-connected.png"), fullPage: true });
+      await page.screenshot({ path: path.join(SHOTS, name + "-advanced.png"), fullPage: true });
       assert.deepEqual(page.errors, []);
     } finally { await ctx.close(); }
   }
-  await mock.stop();
+  } finally { timers.forEach(clearInterval); await mock.stop(); }
 });
