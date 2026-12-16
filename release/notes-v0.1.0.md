@@ -10,6 +10,7 @@
 
 - 左右の眉を別々に補正（眉の入力が1つのモデルにも対応）
 - 顔のイラストの上で、眉と笑顔の入力を選ぶ画面
+- はじめての接続で、眉に `Brows`、笑顔に `MouthSmile` を自動で選ぶ（VTSにある場合。自分で選んだ欄はそのまま）
 - 強さ・中立値・閾値・スムージングの調整
 - 2回目からの自動接続、VTSの再起動後の自動再接続
 - タブが裏にあっても送信を続ける（ブラウザを最小化しての長時間の動作は確認中）
@@ -37,6 +38,7 @@ Download **komari-brow-fix.zip** below, unzip it, and open `brow-fix.html` in Ch
 
 - Corrects the left and right brows separately (models with a single brow input also work)
 - Choose the brow and smile inputs on a face illustration
+- On the first connection, `Brows` is chosen for the brows and `MouthSmile` for the smile automatically, if VTS has them (boxes you have chosen yourself are kept)
 - Adjust strength, neutral position, threshold, and smoothing
 - Connects automatically from the second time on, and reconnects after VTS restarts
 - Keeps sending while the tab is in the background (long sessions with the browser minimized are still being tested)
