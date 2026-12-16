@@ -20,6 +20,7 @@
 3. 顔のイラストで、それぞれの眉の位置にある欄から**眉の入力**を、口元の欄から**笑顔の入力**を選ぶ。
    - 欄は画面で見たままの位置にある。片眉を上げると、その入力を選んだ側の眉と欄が光るので、どちらの欄かを確かめられる。
    - 眉の入力が1つしかないモデルでは、両方の欄に同じ入力を選んでかまわない。
+   - はじめて接続したときは、VTSに入力があれば、眉の欄に `Brows`、笑顔の欄に `MouthSmile` が自動で選ばれる。一度自分で選んだ欄は、その選択が保存され、自動では変わらない。
 4. VTube Studioのモデル設定で、左眉と右眉のパラメータの入力を、それぞれ `KomariBrowFixL` と `KomariBrowFixR` に差し替える。
    - 各欄の下に、その欄の出力先（`KomariBrowFixL`／`KomariBrowFixR`）が表示されている。画面の左の欄が `KomariBrowFixR`（モデルの右眉。モデルを正面から見ると画面の左にある）、画面の右の欄が `KomariBrowFixL`（モデルの左眉）。
 5. 笑顔を作りながら「**強さ**」を調整する。0%で何もしない。100%で満面の笑みのときに眉が完全に中立になる。100%を超えると、軽い笑顔でもしっかり戻す。「効き具合」は、いま眉をどれだけ中立へ寄せているかを表す。
@@ -145,6 +146,7 @@ Komari Brow Stopper is a small tool for VTube Studio. When you smile, many model
 3. On the face illustration, choose a **brow input** in the box above each brow, and the **smile input** in the box under the chin.
    - The boxes are placed where you see each brow on the screen. When you raise one brow, the brow and the box for that input glow, so you can check which box is which.
    - If your model has only one brow input, you can choose the same input for both boxes.
+   - The first time you connect, `Brows` is chosen for both brow boxes and `MouthSmile` for the smile box, if VTS has them. Once you choose a box yourself, your choice is saved and is not changed automatically.
 4. In the VTube Studio model settings, change the input of the left and right brow parameters to `KomariBrowFixL` and `KomariBrowFixR`.
    - The output name of each box is shown under it. The box on the left of the screen is `KomariBrowFixR` (the model's right brow, which appears on the left when the model faces you). The box on the right of the screen is `KomariBrowFixL` (the model's left brow).
 5. While smiling, adjust **Strength**. At 0% it does nothing. At 100% the brows become fully neutral at your biggest smile. Above 100%, even a light smile brings them back firmly. **Effect** shows how much the brows are being pulled toward neutral right now.

@@ -432,6 +432,80 @@ test("入力の選択が無効（見つからない・眉と笑顔が同じ・�
   } finally { await ctx.close(); await mock.stop(); }
 });
 
+test("入力の初期値：一覧に Brows と MouthSmile があれば自動で選ぶ", async () => {
+  const mock = await new MockVTS({ port: 0 }).start();
+  const ctx = await browser.newContext();
+  try {
+    const page = await openPage(ctx, mock.port);
+    // 定数は1か所（DEFAULT_INPUTS）にまとめてある
+    const html = fs.readFileSync(path.join(__dirname, "..", "brow-fix.html"), "utf8");
+    assert.equal((html.match(/const DEFAULT_INPUTS = \{/g) || []).length, 1);
+    assert.deepEqual(await page.evaluate(() => DEFAULT_INPUTS), { browLName: "Brows", browRName: "Brows", smileName: "MouthSmile" });
+    await connect(page);
+    await until(async () => (await page.inputValue("#selSmile")) === "MouthSmile", 3000, "笑顔の初期値");
+    assert.equal(await page.inputValue("#selBrowL"), "Brows");
+    assert.equal(await page.inputValue("#selBrowR"), "Brows");
+    // 選ばれた初期値で送信が始まり、保存もされる
+    await until(() => OUTS.every((id) => mock.injects.some((x) => x.id === id)), 3000, "送信開始");
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("vtsBrowFix.settings")));
+    assert.deepEqual([saved.browLName, saved.browRName, saved.smileName], ["Brows", "Brows", "MouthSmile"]);
+    assert.equal(await page.textContent("#msgErr"), "");
+    assert.deepEqual(page.errors, []);
+  } finally { await ctx.close(); await mock.stop(); }
+});
+
+test("入力の初期値：一覧に無ければ未選択のまま", async () => {
+  const mock = await new MockVTS({ port: 0 }).start();
+  mock.params.delete("Brows");
+  mock.params.delete("MouthSmile");
+  const ctx = await browser.newContext();
+  try {
+    const page = await openPage(ctx, mock.port);
+    await connect(page);
+    await until(async () => /すべて選ぶと/.test(await page.textContent("#msgInfo")), 3000, "未選択の案内");
+    for (const id of ["#selBrowL", "#selBrowR", "#selSmile"]) assert.equal(await page.inputValue(id), "", id + " は未選択");
+    assert.equal(await page.$$eval("select.bad", (es) => es.length), 0, "見つからない扱いにしない");
+    const n = mock.injects.length;
+    await sleep(400);
+    assert.equal(mock.injects.length, n, "未選択なら送らない");
+    // 片方だけある場合は、ある方だけ選ぶ
+    mock.params.set("MouthSmile", { name: "MouthSmile", addedBy: "VTube Studio", value: 0, min: 0, max: 1, defaultValue: 0, custom: false });
+    await page.click("#btnRefresh");
+    await until(async () => (await page.inputValue("#selSmile")) === "MouthSmile", 3000, "笑顔だけ選ばれる");
+    assert.equal(await page.inputValue("#selBrowL"), "");
+    assert.deepEqual(page.errors, []);
+  } finally { await ctx.close(); await mock.stop(); }
+});
+
+test("入力の初期値：保存済みの選択を上書きしない（「選ぶ」に戻した欄も含む）", async () => {
+  const mock = await new MockVTS({ port: 0 }).start();
+  const ctx = await browser.newContext();
+  try {
+    const page = await openPage(ctx, mock.port);
+    // 以前の版で保存した設定（名前だけ）
+    await page.evaluate(() => localStorage.setItem("vtsBrowFix.settings",
+      JSON.stringify({ browLName: "BrowLeftY", browRName: "BrowRightY", smileName: "FaceAngleX" })));
+    await page.reload();
+    await setPort(page, mock.port);
+    await connect(page);
+    await until(async () => (await page.inputValue("#selSmile")) === "FaceAngleX", 3000, "保存済みの笑顔");
+    assert.equal(await page.inputValue("#selBrowL"), "BrowLeftY");
+    assert.equal(await page.inputValue("#selBrowR"), "BrowRightY");
+    // 利用者が「選ぶ」に戻した欄は、つなぎ直しても初期値で埋めない
+    await page.selectOption("#selBrowL", "");
+    await page.click("#btnDisconnect");
+    await page.reload();
+    await setPort(page, mock.port);
+    await connect(page);
+    await until(async () => (await page.inputValue("#selSmile")) === "FaceAngleX", 3000, "再接続後も保存済み");
+    assert.equal(await page.inputValue("#selBrowL"), "", "選ぶに戻した欄は空のまま");
+    assert.equal(await page.inputValue("#selBrowR"), "BrowRightY");
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("vtsBrowFix.settings")));
+    assert.equal(saved.browLNamePicked, true);
+    assert.deepEqual(page.errors, []);
+  } finally { await ctx.close(); await mock.stop(); }
+});
+
 test("使い方はREADMEへ：画面には「使い方」ボタンだけ、READMEにスリープ対策", async () => {
   const ctx = await browser.newContext();
   try {
@@ -598,6 +672,9 @@ test("英語の画面に日本語が残っていない（接続・選択・警�
     assert.deepEqual(await leftovers(page), [], "未接続");
     await page.click("#btnConnect");
     await until(async () => (await page.textContent("#status")) === "Connected", 5000, "Connected");
+    // 初期値が自動で選ばれるので、未選択の案内は欄を「選ぶ」に戻して出す
+    await until(() => page.isEnabled("#selBrowL"), 3000, "select enabled");
+    await page.selectOption("#selBrowL", "");
     await until(async () => /Choose both brow inputs/.test(await page.textContent("#msgInfo")), 3000, "案内");
     await page.selectOption("#selBrowL", "BrowLeftY");
     await page.selectOption("#selBrowR", "MouthSmile");

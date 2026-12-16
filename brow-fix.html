@@ -498,8 +498,16 @@ const store = {
   set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* 保存できない環境 */ } },
   del(k) { try { window.localStorage.removeItem(k); } catch (e) { /* 無視 */ } },
 };
+/** 入力の初期値。接続して一覧を取ったとき、この名前があれば自動で選ぶ（実機に合わせてここだけ直す） */
+const DEFAULT_INPUTS = {
+  browLName: "Brows",      // 画面の右の眉（KomariBrowFixL）
+  browRName: "Brows",      // 画面の左の眉（KomariBrowFixR）
+  smileName: "MouthSmile", // 笑顔
+};
 const DEFAULT_SETTINGS = {
   port: 8001, browLName: "", browRName: "", smileName: "",
+  // 利用者が欄を自分で選んだか（「選ぶ」に戻した場合も含む）。選んだ欄には初期値を入れない
+  browLNamePicked: false, browRNamePicked: false, smileNamePicked: false,
   strength: 1, neutralL: null, neutralR: null, threshold: 0.1, smoothing: 0.3,
   autoConnect: false,
 };
@@ -510,7 +518,7 @@ function loadSettings() {
   for (const k of Object.keys(DEFAULT_SETTINGS)) {
     if (s[k] === undefined) continue;
     if (/Name$/.test(k)) { if (typeof s[k] === "string") out[k] = s[k]; }
-    else if (k === "autoConnect") out[k] = !!s[k];
+    else if (k === "autoConnect" || /Picked$/.test(k)) out[k] = !!s[k];
     else if (k === "neutralL" || k === "neutralR") out[k] = (typeof s[k] === "number" && isFinite(s[k])) ? s[k] : null;
     else if (typeof s[k] === "number" && isFinite(s[k])) out[k] = s[k];
   }
@@ -800,12 +808,25 @@ async function loadParamList() {
   };
   def.forEach((p) => add(p, false));
   cus.forEach((p) => add(p, true));
+  applyDefaultInputs();
   for (const s of SIDES) fillSelect(s.sel, settings[s.nameKey]);
   fillSelect(ui.selSmile, settings.smileName);
   state.vals.clear();
   checkSelections();
   updateButtons();
   updateNeutralUI();
+}
+
+/** 未選択で、利用者がまだ自分で選んでいない欄に、初期値（DEFAULT_INPUTS）の入力があれば入れる */
+function applyDefaultInputs() {
+  let changed = false;
+  for (const [key, name] of Object.entries(DEFAULT_INPUTS)) {
+    if (settings[key] || settings[key + "Picked"]) continue;  // 保存済みの選択を優先する
+    if (!state.params.has(name)) continue;                    // 一覧に無ければ未選択のまま
+    settings[key] = name;
+    changed = true;
+  }
+  if (changed) saveSettings();
 }
 
 function fillSelect(sel, current) {
@@ -1103,6 +1124,7 @@ ui.btnRefresh.addEventListener("click", () => {
 for (const side of SIDES) {
   side.sel.addEventListener("change", () => {
     settings[side.nameKey] = side.sel.value;
+    settings[side.nameKey + "Picked"] = true;
     settings[side.neutralKey] = null; // 入力が変わったらその側の中立値は既定に戻す
     saveSettings();
     side.lastOut = null;
@@ -1117,7 +1139,7 @@ for (const side of SIDES) {
   });
 }
 ui.selSmile.addEventListener("change", () => {
-  settings.smileName = ui.selSmile.value; saveSettings();
+  settings.smileName = ui.selSmile.value; settings.smileNamePicked = true; saveSettings();
   state.wSmoothed = null;
   checkSelections();
 });
