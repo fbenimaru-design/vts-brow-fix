@@ -33,8 +33,12 @@
   code { font-family: Consolas, "Cascadia Mono", Menlo, monospace; }
 
   /* ヘッダー */
-  header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  h1 { margin: 0; font-size: 19px; font-weight: 700; color: var(--ink-strong); flex: 1; letter-spacing: .02em; }
+  header { display: flex; align-items: center; gap: 8px 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .lang { display: inline-flex; border: 2px solid var(--teal); border-radius: 999px; overflow: hidden; background: var(--card); }
+  .lang button { border: 0; background: transparent; padding: 6px 10px; font-size: 13px; font-weight: 700; color: var(--ink-strong); cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--teal); }
+  .lang button:not([aria-pressed="true"]):hover { background: var(--teal-soft); }
+  h1 { margin: 0; font-size: 19px; font-weight: 700; color: var(--ink-strong); flex: 1; letter-spacing: .02em; white-space: nowrap; }
   .btn-help {
     display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
     padding: 8px 16px; border-radius: 999px; background: var(--card);
@@ -162,6 +166,8 @@
 
   @media (max-width: 560px) {
     .wrap { padding: 10px 10px 30px; }
+    header h1 { flex-basis: 100%; }
+    header .lang { margin-left: auto; }
     .card { padding: 12px; }
     .btn-big { min-width: 0; flex: 1; }
     .pair, .advanced-row { grid-template-columns: 1fr; }
@@ -173,17 +179,21 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>困り眉ストッパー</h1>
-    <a class="btn-help" id="btnHelp" href="#" target="_blank" rel="noopener noreferrer">？ 使い方</a>
+    <h1 data-i18n="appTitle"></h1>
+    <div class="lang" role="group" aria-label="Language / 言語">
+      <button id="langJa" lang="ja" aria-pressed="false">日本語</button>
+      <button id="langEn" lang="en" aria-pressed="false">English</button>
+    </div>
+    <a class="btn-help" id="btnHelp" href="#" target="_blank" rel="noopener noreferrer" data-i18n="help"></a>
   </header>
 
   <!-- 接続 -->
   <section class="card" id="cardConnect">
     <div class="connect">
-      <button class="btn-big" id="btnConnect">接続</button>
-      <button class="btn-big" id="btnDisconnect" hidden disabled>切断</button>
+      <button class="btn-big" id="btnConnect" data-i18n="connect"></button>
+      <button class="btn-big" id="btnDisconnect" hidden disabled data-i18n="disconnect"></button>
       <div class="state">
-        <span class="status" id="status" data-kind="">未接続</span>
+        <span class="status" id="status" data-kind=""></span>
         <span class="rate" id="rate"></span>
       </div>
     </div>
@@ -201,30 +211,30 @@
         <img class="brow-img" id="browShapeL" alt="">
       </div>
       <div class="slot brow screen-left" id="slotR">
-        <select id="selBrowR" disabled aria-label="画面の左に見える眉の入力"><option value="">接続後に選択</option></select>
+        <select id="selBrowR" disabled data-i18n-aria="ariaBrowScreenLeft"><option value=""></option></select>
         <code class="out-name" data-out="R"></code>
       </div>
       <div class="slot brow screen-right" id="slotL">
-        <select id="selBrowL" disabled aria-label="画面の右に見える眉の入力"><option value="">接続後に選択</option></select>
+        <select id="selBrowL" disabled data-i18n-aria="ariaBrowScreenRight"><option value=""></option></select>
         <code class="out-name" data-out="L"></code>
       </div>
       <div class="slot mouth" id="slotSmile">
-        <span class="mouth-label">笑顔</span>
-        <select id="selSmile" disabled aria-label="笑顔の入力"><option value="">接続後に選択</option></select>
+        <span class="mouth-label" data-i18n="smile"></span>
+        <select id="selSmile" disabled data-i18n-aria="ariaSmile"><option value=""></option></select>
       </div>
     </div>
-    <div class="face-tools"><button class="btn-small" id="btnRefresh" disabled title="VTSの入力一覧を読み直す">↻ 一覧を更新</button></div>
+    <div class="face-tools"><button class="btn-small" id="btnRefresh" disabled data-i18n="refresh" data-i18n-title="refreshTitle"></button></div>
   </section>
 
   <!-- 強さ -->
   <section class="card" id="cardStrength">
     <div class="strength-head">
-      <label for="strength">強さ</label>
+      <label for="strength" data-i18n="strength"></label>
       <output id="strengthOut">100%</output>
     </div>
     <input type="range" id="strength" min="0" max="2" step="0.01" value="1">
     <div class="effect">
-      <span>効き具合</span>
+      <span data-i18n="effect"></span>
       <div class="bar" id="barEffect"><div class="fill"></div></div>
       <b id="valEffect">0%</b>
     </div>
@@ -232,61 +242,61 @@
 
   <!-- 詳細設定 -->
   <details class="card" id="cardAdvanced">
-    <summary>詳細設定</summary>
+    <summary data-i18n="advanced"></summary>
     <div class="pair">
       <div class="col" id="colR">
-        <div class="col-head">画面の左の眉 <code data-out="R"></code></div>
+        <div class="col-head"><span data-i18n="colScreenLeft"></span> <code data-out="R"></code></div>
         <label class="field">
-          <span>中立値</span>
+          <span data-i18n="neutral"></span>
           <div class="slider-row">
             <input type="range" id="neutralR" min="0" max="1" step="0.001" value="0.5" disabled>
             <output id="neutralOutR">—</output>
           </div>
         </label>
-        <button class="btn-small" id="btnNeutralResetR" disabled>既定に戻す</button>
+        <button class="btn-small" id="btnNeutralResetR" disabled data-i18n="resetNeutral"></button>
         <div class="meter">
-          <div class="head"><span>入力</span><span class="val" id="valBrowR">—</span></div>
+          <div class="head"><span data-i18n="meterInput"></span><span class="val" id="valBrowR">—</span></div>
           <div class="bar brow" id="barBrowR"><div class="fill"></div><div class="tick"></div></div>
         </div>
         <div class="meter">
-          <div class="head"><span>出力</span><span class="val" id="valOutR">—</span></div>
+          <div class="head"><span data-i18n="meterOutput"></span><span class="val" id="valOutR">—</span></div>
           <div class="bar out" id="barOutR"><div class="fill"></div><div class="tick"></div></div>
         </div>
       </div>
       <div class="col" id="colL">
-        <div class="col-head">画面の右の眉 <code data-out="L"></code></div>
+        <div class="col-head"><span data-i18n="colScreenRight"></span> <code data-out="L"></code></div>
         <label class="field">
-          <span>中立値</span>
+          <span data-i18n="neutral"></span>
           <div class="slider-row">
             <input type="range" id="neutralL" min="0" max="1" step="0.001" value="0.5" disabled>
             <output id="neutralOutL">—</output>
           </div>
         </label>
-        <button class="btn-small" id="btnNeutralResetL" disabled>既定に戻す</button>
+        <button class="btn-small" id="btnNeutralResetL" disabled data-i18n="resetNeutral"></button>
         <div class="meter">
-          <div class="head"><span>入力</span><span class="val" id="valBrowL">—</span></div>
+          <div class="head"><span data-i18n="meterInput"></span><span class="val" id="valBrowL">—</span></div>
           <div class="bar brow" id="barBrowL"><div class="fill"></div><div class="tick"></div></div>
         </div>
         <div class="meter">
-          <div class="head"><span>出力</span><span class="val" id="valOutL">—</span></div>
+          <div class="head"><span data-i18n="meterOutput"></span><span class="val" id="valOutL">—</span></div>
           <div class="bar out" id="barOutL"><div class="fill"></div><div class="tick"></div></div>
         </div>
       </div>
     </div>
     <div class="meter">
-      <div class="head"><span>笑顔</span><span class="val" id="valSmile">—</span></div>
+      <div class="head"><span data-i18n="smile"></span><span class="val" id="valSmile">—</span></div>
       <div class="bar smile" id="barSmile"><div class="fill"></div><div class="tick"></div></div>
     </div>
     <div class="advanced-row">
       <label class="field">
-        <span>閾値</span>
+        <span data-i18n="threshold"></span>
         <div class="slider-row">
           <input type="range" id="threshold" min="0" max="0.9" step="0.01" value="0.1">
           <output id="thresholdOut">10%</output>
         </div>
       </label>
       <label class="field">
-        <span>スムージング</span>
+        <span data-i18n="smoothing"></span>
         <div class="slider-row">
           <input type="range" id="smoothing" min="0" max="0.95" step="0.01" value="0.3">
           <output id="smoothingOut">30%</output>
@@ -294,7 +304,7 @@
       </label>
     </div>
     <label class="field port-row">
-      <span style="margin:0">ポート</span>
+      <span style="margin:0" data-i18n="port"></span>
       <input type="number" id="port" min="1" max="65535" value="8001">
     </label>
   </details>
@@ -331,7 +341,96 @@ const BROW_ART = {
   R: { src: "browScreenLeft", cx: 307, cy: 676, x: 0, y: 0, angle: 0 },   // 画面の左の眉
   L: { src: "browScreenRight", cx: 896, cy: 676, x: 0, y: 0, angle: 0 },  // 画面の右の眉
 };
-const README_URL = "https://github.com/fbenimaru-design/vts-brow-fix#readme"; // 仮。公開時に確定する
+const README_URL = { // 仮。公開時に確定する
+  ja: "https://github.com/fbenimaru-design/vts-brow-fix#readme",
+  en: "https://github.com/fbenimaru-design/vts-brow-fix#english",
+};
+
+/* ====================== 言語（日本語／英語） ====================== */
+const LS_LANG = "vtsBrowFix.lang";
+const I18N = {
+  ja: {
+    docTitle: "困り眉ストッパー（VTube Studio用）", appTitle: "困り眉ストッパー", help: "？ 使い方",
+    connect: "接続", disconnect: "切断",
+    stIdle: "未接続", stConnecting: "接続中…", stConnected: "接続済み", stWaiting: "VTSで許可を待っています",
+    stDenied: "許可されませんでした", stReconnect: "再接続待ち（{s}秒後）", rate: "送信中 {n}回/秒",
+    pickFirst: "接続後に選択", pickBrow: "眉の入力を選ぶ", pickSmile: "笑顔の入力を選ぶ",
+    grpDefault: "VTSの標準入力", grpCustom: "カスタムパラメータ", optNotFound: "{name}（見つかりません）",
+    optRange: "{min}〜{max}", optAddedBy: " ・{by}",
+    ariaBrowScreenLeft: "画面の左に見える眉の入力", ariaBrowScreenRight: "画面の右に見える眉の入力", ariaSmile: "笑顔の入力",
+    smile: "笑顔", refresh: "↻ 一覧を更新", refreshTitle: "VTSの入力一覧を読み直す",
+    strength: "強さ", effect: "効き具合", advanced: "詳細設定",
+    colScreenLeft: "画面の左の眉", colScreenRight: "画面の右の眉", neutral: "中立値",
+    resetNeutral: "既定に戻す", resetNeutralTitle: "入力の初期値（{v}）に戻す",
+    meterInput: "入力", meterOutput: "出力", threshold: "閾値", smoothing: "スムージング", port: "ポート",
+    errCannotConnect: "接続できません（{url}）。VTSの「APIを起動」とポート番号を確認してください。",
+    errLost: "接続が切れました。自動でつなぎ直します。",
+    infoApprove: "VTSのポップアップで「許可」を押してください。",
+    errDenied: "許可されませんでした。もう一度「接続」を押してください。",
+    errGeneric: "エラー：{detail}",
+    errNotFound: "入力「{name}」がVTSに見つかりません。選び直してください。",
+    errSame: "眉と笑顔に同じ入力が選ばれています。",
+    infoSelectAll: "眉2つと笑顔の入力をすべて選ぶと動き始めます。",
+    errRead: "入力の値を読めません。「一覧を更新」を押して選び直してください。",
+    errPort: "ポート番号は1〜65535の数字で入れてください。",
+    eClosed: "接続が切れました", eConnectFailed: "接続できませんでした", eDisconnected: "切断しました",
+    eVtsError: "VTSがエラーを返しました", eNotOpen: "未接続です", eTimeout: "VTSから応答がありません（{type}）",
+    eAborted: "中断しました", eNoToken: "トークンを受け取れませんでした",
+    eAuthFailed: "認証に失敗しました", eAuthFailedReason: "認証に失敗しました（{reason}）",
+  },
+  en: {
+    docTitle: "Komari Brow Stopper (for VTube Studio)", appTitle: "Komari Brow Stopper", help: "? Help",
+    connect: "Connect", disconnect: "Disconnect",
+    stIdle: "Not connected", stConnecting: "Connecting…", stConnected: "Connected", stWaiting: "Waiting for approval in VTS",
+    stDenied: "Not allowed", stReconnect: "Reconnecting in {s}s", rate: "Sending {n}/s",
+    pickFirst: "Connect first", pickBrow: "Choose brow input", pickSmile: "Choose smile input",
+    grpDefault: "VTS default inputs", grpCustom: "Custom parameters", optNotFound: "{name} (not found)",
+    optRange: "{min}–{max}", optAddedBy: " · {by}",
+    ariaBrowScreenLeft: "Input for the brow on the left of the screen", ariaBrowScreenRight: "Input for the brow on the right of the screen",
+    ariaSmile: "Smile input",
+    smile: "Smile", refresh: "↻ Refresh list", refreshTitle: "Reload the input list from VTS",
+    strength: "Strength", effect: "Effect", advanced: "Advanced settings",
+    colScreenLeft: "Left brow on screen", colScreenRight: "Right brow on screen", neutral: "Neutral",
+    resetNeutral: "Reset", resetNeutralTitle: "Back to the input's default ({v})",
+    meterInput: "Input", meterOutput: "Output", threshold: "Threshold", smoothing: "Smoothing", port: "Port",
+    errCannotConnect: "Can't connect ({url}). Check that \"Start API\" is on in VTS and the port number matches.",
+    errLost: "Connection lost. Reconnecting automatically.",
+    infoApprove: "Click \"Allow\" in the VTS popup.",
+    errDenied: "Not allowed. Press \"Connect\" again.",
+    errGeneric: "Error: {detail}",
+    errNotFound: "Input \"{name}\" was not found in VTS. Please choose again.",
+    errSame: "The same input is chosen for a brow and the smile.",
+    infoSelectAll: "Choose both brow inputs and the smile input to start.",
+    errRead: "Can't read the input values. Press \"Refresh list\" and choose again.",
+    errPort: "Enter a port number from 1 to 65535.",
+    eClosed: "Connection closed", eConnectFailed: "Could not connect", eDisconnected: "Disconnected",
+    eVtsError: "VTS returned an error", eNotOpen: "Not connected", eTimeout: "No response from VTS ({type})",
+    eAborted: "Aborted", eNoToken: "No token was received",
+    eAuthFailed: "Authentication failed", eAuthFailedReason: "Authentication failed ({reason})",
+  },
+};
+function detectLang() {
+  let saved = null;
+  try { saved = window.localStorage.getItem(LS_LANG); } catch (e) { /* 保存できない環境 */ }
+  if (saved === "ja" || saved === "en") return saved;
+  const nav = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+  return /^ja\b/i.test(nav) ? "ja" : "en"; // ja 以外は英語
+}
+let lang = detectLang();
+/** 文字列を引く。{name} は params の値で置き換える（値が {k, p} なら、それも訳す） */
+function t(key, params) {
+  const dict = I18N[lang] || I18N.en;
+  let s = dict[key] !== undefined ? dict[key] : (I18N.ja[key] !== undefined ? I18N.ja[key] : key);
+  if (params) s = s.replace(/\{(\w+)\}/g, (m, k) => {
+    const v = params[k];
+    return v && typeof v === "object" && v.k ? t(v.k, v.p) : (v === undefined ? m : String(v));
+  });
+  return s;
+}
+/** 画面に出す文の「キーと値」。言語を切り替えたときに訳し直せるよう、文そのものではなくこれを持つ */
+const M = (k, p) => ({ k, p });
+/** 画面に出すエラーのための Error（キーを持つ） */
+function appError(k, p) { const e = new Error(I18N.ja[k] || k); e.i18n = M(k, p); return e; }
 
 /* ====================== 計算（純粋関数） ====================== */
 // BEGIN CORE
@@ -405,8 +504,8 @@ class VTSClient {
       ws.onerror = () => { /* oncloseで処理する */ };
       ws.onclose = (ev) => {
         if (this.ws === ws) this.ws = null;
-        this._rejectAll(new Error("接続が切れました"));
-        if (!opened) reject(new Error("接続できませんでした"));
+        this._rejectAll(appError("eClosed"));
+        if (!opened) reject(appError("eConnectFailed"));
         else if (this.onclose) this.onclose(ev);
       };
       ws.onmessage = (ev) => this._onMessage(ev.data);
@@ -415,7 +514,7 @@ class VTSClient {
   close() {
     const ws = this.ws;
     this.ws = null;
-    this._rejectAll(new Error("切断しました"));
+    this._rejectAll(appError("eDisconnected"));
     if (ws) { ws.onclose = null; ws.onmessage = null; try { ws.close(); } catch (e) { /* 無視 */ } }
   }
   _rejectAll(err) {
@@ -431,7 +530,7 @@ class VTSClient {
     clearTimeout(p.timer);
     if (msg.messageType === "APIError") {
       const d = msg.data || {};
-      p.reject(new VTSError(d.errorID, d.message || "VTSがエラーを返しました"));
+      p.reject(new VTSError(d.errorID, d.message || t("eVtsError")));
     } else {
       p.resolve(msg.data || {});
     }
@@ -439,13 +538,13 @@ class VTSClient {
   /** timeoutMs=0でタイムアウトなし */
   request(messageType, data, timeoutMs = 5000) {
     return new Promise((resolve, reject) => {
-      if (!this.isOpen) { reject(new Error("未接続です")); return; }
+      if (!this.isOpen) { reject(appError("eNotOpen")); return; }
       const requestID = "bf" + (++this.seq);
       const entry = { resolve, reject, timer: null };
       if (timeoutMs > 0) {
         entry.timer = setTimeout(() => {
           this.pending.delete(requestID);
-          reject(new Error("VTSから応答がありません（" + messageType + "）"));
+          reject(appError("eTimeout", { type: messageType }));
         }, timeoutMs);
       }
       this.pending.set(requestID, entry);
@@ -480,7 +579,6 @@ const SIDES = ["L", "R"].map((k) => ({
   outRange: null, lastOut: null, prevV: null, motion: 0, moving: false,
 }));
 document.querySelectorAll("[data-out]").forEach((el) => { el.textContent = el.dataset.out === "L" ? OUT_L : OUT_R; });
-ui.btnHelp.href = README_URL;
 // 線画を読み込む（データはHTML内に埋め込んである）
 $("faceImg").src = ASSETS.face;
 for (const side of SIDES) {
@@ -490,9 +588,17 @@ for (const side of SIDES) {
   side.shape.style.transform = "translate(" + (a.x / FACE_ART.width * 100) + "%, " + (a.y / FACE_ART.height * 100) + "%) rotate(" + a.angle + "deg)";
 }
 
-function setStatus(text, kind) { ui.status.textContent = text; ui.status.dataset.kind = kind || ""; }
-function setInfo(text) { ui.msgInfo.textContent = text || ""; }
-function setError(text) { ui.msgErr.textContent = text || ""; }
+/** 状態・案内・エラーは「キーと値」で持ち、言語を切り替えたら訳し直す */
+const shown = { status: M("stIdle"), kind: "", info: null, err: [] };
+function setStatus(key, kind, params) { shown.status = M(key, params); shown.kind = kind || ""; paintMessages(); }
+function setInfo(msg) { shown.info = msg || null; paintMessages(); }
+function setError(msgs) { shown.err = !msgs ? [] : Array.isArray(msgs) ? msgs : [msgs]; paintMessages(); }
+function paintMessages() {
+  ui.status.textContent = t(shown.status.k, shown.status.p);
+  ui.status.dataset.kind = shown.kind;
+  ui.msgInfo.textContent = shown.info ? t(shown.info.k, shown.info.p) : "";
+  ui.msgErr.textContent = shown.err.map((m) => t(m.k, m.p)).join("\n");
+}
 const pct = (v) => Math.round(v * 100) + "%";
 const fmt = (v) => (typeof v === "number" && isFinite(v)) ? v.toFixed(2) : "—";
 
@@ -520,14 +626,14 @@ async function startSession() {
   const sid = ++state.sessionId;
   state.phase = "connecting";
   state.outReady = false;
-  setStatus("接続中…", "wait");
+  setStatus("stConnecting", "wait");
   setInfo("");
   updateButtons();
   try {
     await client.connect(url());
   } catch (e) {
     if (sid !== state.sessionId) return;
-    setError("接続できません（" + url() + "）。VTSの「APIを起動」とポート番号を確認してください。");
+    setError(M("errCannotConnect", { url: url() }));
     scheduleReconnect();
     return;
   }
@@ -536,7 +642,7 @@ async function startSession() {
     if (sid !== state.sessionId) return;
     state.outReady = false;
     if (state.phase !== "denied") {
-      setError("接続が切れました。自動でつなぎ直します。");
+      setError(M("errLost"));
       scheduleReconnect();
     }
   };
@@ -547,7 +653,7 @@ async function startSession() {
     state.retryDelay = 1000;
     settings.autoConnect = true; saveSettings();
     setError(""); setInfo("");
-    setStatus("接続済み", "ok");
+    setStatus("stConnected", "ok");
     updateButtons();
     await loadParamList();
     if (sid !== state.sessionId) return;
@@ -566,21 +672,21 @@ async function authenticate(sid) {
     if (r.authenticated) return;
     store.del(LS_TOKEN); // 無効になったトークンは捨てて取り直す
   }
-  if (sid !== state.sessionId) throw new Error("中断");
+  if (sid !== state.sessionId) throw appError("eAborted");
   state.phase = "waiting";
-  setStatus("VTSで許可を待っています", "wait");
-  setInfo("VTSのポップアップで「許可」を押してください。");
+  setStatus("stWaiting", "wait");
+  setInfo(M("infoApprove"));
   updateButtons();
   const t = await client.request("AuthenticationTokenRequest",
     { pluginName: PLUGIN_NAME, pluginDeveloper: PLUGIN_DEVELOPER }, 0);
-  if (!t.authenticationToken) throw new Error("トークンを受け取れませんでした");
+  if (!t.authenticationToken) throw appError("eNoToken");
   store.set(LS_TOKEN, t.authenticationToken);
   setInfo("");
   const r = await client.request("AuthenticationRequest",
     { pluginName: PLUGIN_NAME, pluginDeveloper: PLUGIN_DEVELOPER, authenticationToken: t.authenticationToken });
   if (!r.authenticated) {
     store.del(LS_TOKEN);
-    throw new Error("認証に失敗しました" + (r.reason ? "（" + r.reason + "）" : ""));
+    throw r.reason ? appError("eAuthFailedReason", { reason: r.reason }) : appError("eAuthFailed");
   }
 }
 
@@ -591,17 +697,17 @@ function handleSessionError(e) {
     state.wantConnected = false;
     settings.autoConnect = false; saveSettings();
     client.close();
-    setStatus("許可されませんでした", "err");
+    setStatus("stDenied", "err");
     setInfo("");
-    setError("許可されませんでした。もう一度「接続」を押してください。");
+    setError(M("errDenied"));
     updateButtons();
     return;
   }
   if (e instanceof VTSError && e.errorID === ERR_TOKEN_ONGOING) {
-    setInfo("VTSのポップアップで「許可」を押してください。");
+    setInfo(M("infoApprove"));
   }
   if (!client.isOpen) return; // oncloseで再接続済み
-  setError("エラー：" + (e && e.message ? e.message : String(e)));
+  setError(M("errGeneric", { detail: e && e.i18n ? e.i18n : (e && e.message ? e.message : String(e)) }));
   // 接続は生きているが処理に失敗した場合も、つなぎ直して再試行する
   client.close();
   scheduleReconnect();
@@ -609,11 +715,11 @@ function handleSessionError(e) {
 
 function scheduleReconnect() {
   state.outReady = false;
-  if (!state.wantConnected) { state.phase = "idle"; setStatus("未接続", ""); updateButtons(); return; }
+  if (!state.wantConnected) { state.phase = "idle"; setStatus("stIdle", ""); updateButtons(); return; }
   state.phase = "reconnecting";
   const delay = state.retryDelay;
   state.retryDelay = Math.min(state.retryDelay * 2, 5000);
-  setStatus("再接続待ち（" + Math.round(delay / 1000) + "秒後）", "wait");
+  setStatus("stReconnect", "wait", { s: Math.round(delay / 1000) });
   updateButtons();
   clearTimeout(state.reconnectTimer);
   state.reconnectTimer = setTimeout(() => { if (state.wantConnected) startSession(); }, delay);
@@ -626,7 +732,7 @@ function disconnect() {
   settings.autoConnect = false; saveSettings();
   client.close();
   state.phase = "idle"; state.outReady = false;
-  setStatus("未接続", ""); setInfo(""); setError("");
+  setStatus("stIdle", ""); setInfo(""); setError("");
   updateButtons();
 }
 
@@ -670,9 +776,9 @@ async function loadParamList() {
 function fillSelect(sel, current) {
   sel.textContent = "";
   const head = document.createElement("option");
-  head.value = ""; head.textContent = sel === ui.selSmile ? "笑顔の入力を選ぶ" : "眉の入力を選ぶ";
+  head.value = ""; head.textContent = t(sel === ui.selSmile ? "pickSmile" : "pickBrow");
   sel.appendChild(head);
-  const groups = [["VTSの標準入力", false], ["カスタムパラメータ", true]];
+  const groups = [[t("grpDefault"), false], [t("grpCustom"), true]];
   for (const [label, custom] of groups) {
     const list = [...state.params.values()].filter((p) => p.custom === custom);
     if (!list.length) continue;
@@ -682,14 +788,14 @@ function fillSelect(sel, current) {
       const o = document.createElement("option");
       o.value = p.name;
       o.textContent = p.name; // 欄が狭いので名前だけ。範囲は title で見られる
-      o.title = fmt(p.min) + "〜" + fmt(p.max) + (custom && p.addedBy ? " ・" + p.addedBy : "");
+      o.title = t("optRange", { min: fmt(p.min), max: fmt(p.max) }) + (custom && p.addedBy ? t("optAddedBy", { by: p.addedBy }) : "");
       g.appendChild(o);
     }
     sel.appendChild(g);
   }
   if (current && !state.params.has(current)) {
     const o = document.createElement("option");
-    o.value = current; o.textContent = current + "（見つかりません）";
+    o.value = current; o.textContent = t("optNotFound", { name: current });
     sel.appendChild(o);
   }
   sel.value = current || "";
@@ -706,20 +812,20 @@ function checkSelections() {
     if (n && !state.params.has(n)) { bad.add(s.sel); if (!missing.includes(n)) missing.push(n); }
   }
   if (sm && !state.params.has(sm)) { bad.add(ui.selSmile); if (!missing.includes(sm)) missing.push(sm); }
-  for (const n of missing) msgs.push("入力「" + n + "」がVTSに見つかりません。選び直してください。");
+  for (const n of missing) msgs.push(M("errNotFound", { name: n }));
   // 左右に同じ入力はOK。眉と笑顔が同じときだけ警告する
   const same = SIDES.filter((s) => sm && settings[s.nameKey] === sm);
   if (same.length) {
     same.forEach((s) => bad.add(s.sel)); bad.add(ui.selSmile);
-    msgs.push("眉と笑顔に同じ入力が選ばれています。");
+    msgs.push(M("errSame"));
   }
   for (const sel of [ui.selSmile, ...SIDES.map((s) => s.sel)]) sel.classList.toggle("bad", bad.has(sel));
   const complete = SIDES.every((s) => !!settings[s.nameKey]) && !!sm;
   if (state.phase === "connected") {
-    if (!msgs.length && !complete) setInfo("眉2つと笑顔の入力をすべて選ぶと動き始めます。");
-    else setInfo("");
+    if (!msgs.length && !complete) setInfo(M("infoSelectAll"));
+    else setInfo(null);
   }
-  setError(msgs.join("\n"));
+  setError(msgs);
   return msgs.length === 0 && complete;
 }
 function selectionsValid() {
@@ -777,7 +883,7 @@ function updateNeutralUI() {
     side.neutral.value = v;
     side.neutralOut.textContent = fmt(v);
     side.btnReset.disabled = settings[side.neutralKey] === null;
-    side.btnReset.title = "入力の初期値（" + fmt(r.def) + "）に戻す";
+    side.btnReset.title = t("resetNeutralTitle", { v: fmt(r.def) });
     paintRange(side.neutral);
   }
 }
@@ -808,7 +914,7 @@ function readInputs() {
     if (!client.isOpen) return;
     state.readErrors++;
     if (state.readErrors === 3) {
-      setError("入力の値を読めません。「一覧を更新」を押して選び直してください。");
+      setError(M("errRead"));
     }
   });
 }
@@ -932,7 +1038,7 @@ function render() {
   const w = state.sending ? state.lastW : 0;
   ui.valEffect.textContent = pct(w);
   ui.barEffect.querySelector(".fill").style.width = (clamp(w, 0, 1) * 100) + "%";
-  ui.rate.textContent = state.sending && state.rate ? "送信中 " + Math.round(state.rate) + "回/秒" : "";
+  ui.rate.textContent = state.sending && state.rate ? t("rate", { n: Math.round(state.rate) }) : "";
   requestAnimationFrame(render);
 }
 
@@ -947,7 +1053,7 @@ function reflectSettings() {
 
 ui.btnConnect.addEventListener("click", () => {
   const p = Math.round(+ui.port.value);
-  if (!(p >= 1 && p <= 65535)) { setError("ポート番号は1〜65535の数字で入れてください。"); return; }
+  if (!(p >= 1 && p <= 65535)) { setError(M("errPort")); return; }
   settings.port = p; saveSettings();
   setError("");
   state.wantConnected = true;
@@ -990,7 +1096,37 @@ ui.smoothing.addEventListener("input", () => {
   settings.smoothing = +ui.smoothing.value; ui.smoothingOut.textContent = pct(settings.smoothing); paintRange(ui.smoothing); saveSettings();
 });
 
+/* ====================== 言語の切り替え ====================== */
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t("docTitle");
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+  ui.btnHelp.href = README_URL[lang];
+  $("langJa").setAttribute("aria-pressed", String(lang === "ja"));
+  $("langEn").setAttribute("aria-pressed", String(lang === "en"));
+  // プルダウンの見出しと項目
+  if (state.params.size) {
+    for (const s of SIDES) fillSelect(s.sel, settings[s.nameKey]);
+    fillSelect(ui.selSmile, settings.smileName);
+  } else {
+    for (const sel of [ui.selSmile, ...SIDES.map((s) => s.sel)]) sel.options[0].textContent = t("pickFirst");
+  }
+  updateNeutralUI();
+  paintMessages();
+}
+function setLang(next) {
+  if (next === lang) return;
+  lang = next;
+  try { window.localStorage.setItem(LS_LANG, lang); } catch (e) { /* 保存できない環境 */ }
+  applyLang();
+}
+$("langJa").addEventListener("click", () => setLang("ja"));
+$("langEn").addEventListener("click", () => setLang("en"));
+
 /* ====================== 起動 ====================== */
+applyLang();
 reflectSettings();
 updateButtons();
 updateNeutralUI();

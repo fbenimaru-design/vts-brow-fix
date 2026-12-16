@@ -29,8 +29,10 @@ test.before(async () => {
 });
 test.after(async () => { if (browser) await browser.close(); });
 
-async function openPage(ctx, port) {
+async function openPage(ctx, port, { lang = "ja" } = {}) {
   const page = await ctx.newPage();
+  // 既存のテストは日本語の画面で確かめる（lang: null ならブラウザの言語設定に任せる）
+  if (lang) await page.addInitScript((l) => { try { if (!localStorage.getItem("vtsBrowFix.lang")) localStorage.setItem("vtsBrowFix.lang", l); } catch (e) {} }, lang);
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
@@ -46,7 +48,7 @@ const setRange = (page, sel, v) => page.$eval(sel, (e, v) => { e.value = v; e.di
 const lastOf = (mock, id) => { const x = [...mock.injects].reverse().find((i) => i.id === id); return x ? x.value : undefined; };
 async function connect(page) {
   await page.click("#btnConnect");
-  await until(async () => (await status(page)) === "接続済み", 5000, "接続済み");
+  await until(async () => ["接続済み", "Connected"].includes(await status(page)), 5000, "接続済み");
   await until(() => page.isEnabled("#selBrowL"), 3000, "select enabled");
 }
 async function connectAndSelect(page, mock, l = "BrowLeftY", r = "BrowRightY", smile = "MouthSmile") {
@@ -450,6 +452,12 @@ test("使い方はREADMEへ：画面には「使い方」ボタンだけ、READM
     const readme = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8");
     for (const s of ["KomariBrowFixL", "KomariBrowFixR", "最小化してかまいません", "このタブは閉じないでください",
       "これらのサイトを常にアクティブに保つ", "常にアクティブにするサイト", "APIを起動"]) assert.ok(readme.includes(s), "README: " + s);
+    // 日本語の後ろに英語の節（使い方・スリープ対策・免責）
+    const en = readme.slice(readme.indexOf("\n## English"));
+    assert.ok(readme.indexOf("\n## English") > readme.indexOf("## 使い方"), "英語は日本語の後ろ");
+    for (const s of ["### How to use", "Start API", "KomariBrowFixL", "KomariBrowFixR", "You can minimize the browser", "do not close this tab",
+      "Never put these sites to sleep", "Always keep these sites active", "### Disclaimer"]) assert.ok(en.includes(s), "README(en): " + s);
+    assert.ok(readme.includes("## 免責"), "README: 免責");
   } finally { await ctx.close(); }
 });
 
@@ -498,14 +506,88 @@ test("選んだ入力が動くと、その側の眉と欄だけハイライト�
   } finally { await ctx.close(); await mock.stop(); }
 });
 
-test("UIが崩れない（PC幅・狭い幅）", async () => {
+test("言語：初回はブラウザの言語設定で決め（ja以外は英語）、切り替えると保存する", async () => {
+  for (const [locale, want] of [["ja-JP", "ja"], ["en-US", "en"], ["fr-FR", "en"]]) {
+    const ctx = await browser.newContext({ locale });
+    try {
+      const page = await openPage(ctx, null, { lang: null });
+      assert.equal(await page.getAttribute("html", "lang"), want, locale);
+      assert.equal(await page.textContent("#btnConnect"), want === "ja" ? "接続" : "Connect", locale);
+      assert.equal(await page.getAttribute(want === "ja" ? "#langJa" : "#langEn", "aria-pressed"), "true");
+    } finally { await ctx.close(); }
+  }
+  const ctx = await browser.newContext({ locale: "ja-JP" });
+  try {
+    const page = await openPage(ctx, 39871, { lang: null }); // 何も待ち受けていないポート
+    await page.click("#btnConnect");
+    await until(async () => /接続できません/.test(await page.textContent("#msgErr")), 5000, "日本語のエラー");
+    // 表示中の状態やエラーも、その場で訳し直す
+    await page.click("#langEn");
+    assert.match(await page.textContent("#msgErr"), /^Can't connect \(ws:\/\/localhost:39871\)/);
+    assert.match(await page.textContent("#status"), /Reconnecting in \d+s|Connecting…/);
+    assert.equal(await page.textContent("#btnDisconnect"), "Disconnect");
+    assert.equal(await page.title(), "Komari Brow Stopper (for VTube Studio)");
+    assert.match(await page.getAttribute("#btnHelp", "href"), /#english$/);
+    assert.equal(await page.evaluate(() => localStorage.getItem("vtsBrowFix.lang")), "en");
+    await page.reload();
+    assert.equal(await page.textContent("#btnConnect"), "Connect", "保存した言語で開く");
+    await page.click("#langJa");
+    assert.equal(await page.textContent("#btnConnect"), "接続");
+    assert.match(await page.getAttribute("#btnHelp", "href"), /#readme$/);
+    // つながらないポートへの接続失敗はブラウザが出すログなので除く
+    assert.deepEqual(page.errors.filter((e) => !/ERR_CONNECTION_REFUSED/.test(e)), []);
+  } finally { await ctx.close(); }
+});
+
+test("英語の画面に日本語が残っていない（接続・選択・警告・詳細設定まで）", async () => {
+  const mock = await new MockVTS({ port: 0 }).start();
+  const ctx = await browser.newContext();
+  const JP = /[\u3040-\u30ff\u4e00-\u9fff]/;
+  const leftovers = (page) => page.evaluate((src) => {
+    const re = new RegExp(src);
+    const out = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = walk.nextNode());) {
+      if (n.parentElement.closest("script, style, #langJa")) continue;
+      if (re.test(n.nodeValue)) out.push(n.nodeValue.trim());
+    }
+    for (const e of document.querySelectorAll("[aria-label], [title], option, optgroup")) {
+      for (const v of [e.getAttribute("aria-label"), e.getAttribute("title"), e.label]) {
+        if (v && re.test(v) && e.getAttribute("aria-label") !== "Language / 言語") out.push(e.tagName + ":" + v);
+      }
+    }
+    if (re.test(document.title)) out.push("title:" + document.title);
+    return out;
+  }, JP.source);
+  try {
+    const page = await openPage(ctx, mock.port, { lang: "en" });
+    assert.deepEqual(await leftovers(page), [], "未接続");
+    await page.click("#btnConnect");
+    await until(async () => (await page.textContent("#status")) === "Connected", 5000, "Connected");
+    await until(async () => /Choose both brow inputs/.test(await page.textContent("#msgInfo")), 3000, "案内");
+    await page.selectOption("#selBrowL", "BrowLeftY");
+    await page.selectOption("#selBrowR", "MouthSmile");
+    await page.selectOption("#selSmile", "MouthSmile");
+    assert.equal(await page.textContent("#msgErr"), "The same input is chosen for a brow and the smile.");
+    await page.click("#cardAdvanced summary");
+    await setRange(page, "#neutralL", 0.7);
+    assert.deepEqual(await leftovers(page), [], "警告・詳細設定");
+    await page.selectOption("#selBrowR", "BrowRightY");
+    await until(async () => /Sending \d+\/s/.test(await page.textContent("#rate")), 3000, "送信中");
+    assert.deepEqual(await leftovers(page), [], "送信中");
+    assert.deepEqual(page.errors, []);
+  } finally { await ctx.close(); await mock.stop(); }
+});
+
+test("UIが崩れない（日本語・英語 × PC幅・狭い幅）", async () => {
   const mock = await new MockVTS({ port: 0 }).start();
   const timers = [];
   try {
-  for (const [name, vp] of [["desktop", { width: 1280, height: 800 }], ["narrow", { width: 380, height: 800 }]]) {
+  for (const lang of ["ja", "en"]) for (const [vpName, vp] of [["desktop", { width: 1280, height: 800 }], ["narrow", { width: 380, height: 800 }]]) {
+    const name = lang + "-" + vpName;
     const ctx = await browser.newContext({ viewport: vp });
     try {
-      const page = await openPage(ctx, mock.port);
+      const page = await openPage(ctx, mock.port, { lang });
       await page.screenshot({ path: path.join(SHOTS, name + "-initial.png"), fullPage: true });
       mock.setValue("MouthSmile", 0); mock.setValue("BrowRightY", 0.5);
       await connectAndSelect(page, mock);
@@ -530,6 +612,7 @@ test("UIが崩れない（PC幅・狭い幅）", async () => {
       // 笑顔のとき
       mock.setValue("BrowLeftY", 0.15); mock.setValue("BrowRightY", 0.3); mock.setValue("MouthSmile", 1);
       await until(async () => (await page.textContent("#valEffect")) === "100%", 3000, "効き具合100%");
+      await until(async () => /\d/.test(await page.textContent("#rate")), 3000, "送信回数の表示");
       await until(() => page.evaluate(() => !document.querySelector(".moving")), 3000, "ハイライトが消える");
       await sleep(400); // 光彩が消えるのを待つ
       await page.screenshot({ path: path.join(SHOTS, name + "-smile.png"), fullPage: true });
@@ -546,6 +629,18 @@ test("UIが崩れない（PC幅・狭い幅）", async () => {
         return bad;
       });
       assert.deepEqual(overflow, [], name);
+      // ボタンや欄の文字が枠からはみ出していない（英語は長くなりやすい）
+      const clipped = await page.evaluate(() => [...document.querySelectorAll("button, .btn-help, .status, .mouth-label, .out-name, summary, .field > span, .col-head, label")]
+        .filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => (e.id || e.className) + ":" + e.textContent.trim()));
+      assert.deepEqual(clipped, [], name + " 文字のはみ出し");
+      // タイトルは1行に収まる
+      assert.ok(await page.$eval("header h1", (e) => e.getBoundingClientRect().height < parseFloat(getComputedStyle(e).fontSize) * 2), name + " タイトルが折り返さない");
+      // ヘッダーの部品どうしが重ならない
+      const hdr = await page.evaluate(() => ["header h1", ".lang", "#btnHelp"].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
+      for (let i = 0; i < hdr.length; i++) for (let j = i + 1; j < hdr.length; j++) {
+        const [a, b] = [hdr[i], hdr[j]];
+        assert.ok(a[2] <= b[0] + 0.5 || b[2] <= a[0] + 0.5 || a[3] <= b[1] + 0.5 || b[3] <= a[1] + 0.5, name + " ヘッダーが重ならない " + i + "-" + j);
+      }
       await page.screenshot({ path: path.join(SHOTS, name + "-advanced.png"), fullPage: true });
       assert.deepEqual(page.errors, []);
     } finally { await ctx.close(); }

@@ -4,6 +4,7 @@
 
 - 配布物は **`brow-fix.html` の1ファイルだけ**。ダブルクリックでChrome/Edgeから開く。インストール・ネット接続は不要。
 - 画面の「使い方」ボタンはこのREADMEを開く。
+- 画面は日本語と英語に対応（右上で切り替え）。English instructions: see [English](#english).
 
 ## 使い方
 
@@ -42,6 +43,11 @@
 - うまく登録できないときは、同じ画面でEdgeの「スリープ中のタブ」またはChromeの「メモリセーバー」をオフにする。
 
 画面の文言は、Edgeは[Microsoftのサポート記事](https://support.microsoft.com/ja-JP/edge/learn-about-performance-features-in-microsoft-edge)、ChromeはMac版Chrome 159の日本語設定画面で確認した（2026年12月時点）。
+
+## 免責
+
+- このツールは無保証で提供します。利用によって生じたいかなる損害についても、作者は責任を負いません。
+- VTube Studio の非公式ツールです。VTube Studio の開発元とは関係ありません。
 
 ## 開発者向け
 
@@ -82,3 +88,53 @@ w   = clamp(強さ × s', 0, 1)  → スムージング（指数平滑）。左�
 outL = lerp(左眉, 左の中立値, w)             … 左眉の範囲にクランプ
 outR = lerp(右眉, 右の中立値, w)             … 右眉の範囲にクランプ
 ```
+
+---
+
+## English
+
+Komari Brow Stopper is a small tool for VTube Studio. When you smile, many models raise their brows into a worried look. This tool pulls both brows back toward a neutral position according to how much you smile, and sends the result to VTS as the custom parameters `KomariBrowFixL` and `KomariBrowFixR`.
+
+- Everything is in **one file, `brow-fix.html`**. Double-click it to open it in Chrome or Edge. No installation or internet connection is needed.
+- The screen is available in Japanese and English. Switch with the "日本語 / English" button at the top right.
+
+### How to use
+
+1. In VTube Studio settings (gear icon), turn on **Start API**. The port number (usually 8001) is shown there too.
+2. With `brow-fix.html` open, press **Connect**, then click **Allow** in the popup that appears in VTube Studio. From the second time on, it connects automatically.
+3. On the face illustration, choose a **brow input** in the box above each brow, and the **smile input** in the box under the chin.
+   - The boxes are placed where you see each brow on the screen. When you raise one brow, the brow and the box for that input glow, so you can check which box is which.
+   - If your model has only one brow input, you can choose the same input for both boxes.
+4. In the VTube Studio model settings, change the input of the left and right brow parameters to `KomariBrowFixL` and `KomariBrowFixR`.
+   - The output name of each box is shown under it. The box on the left of the screen is `KomariBrowFixR` (the model's right brow, which appears on the left when the model faces you). The box on the right of the screen is `KomariBrowFixL` (the model's left brow).
+5. While smiling, adjust **Strength**. At 0% it does nothing. At 100% the brows become fully neutral at your biggest smile. Above 100%, even a light smile brings them back firmly. **Effect** shows how much the brows are being pulled toward neutral right now.
+
+#### Advanced settings
+
+| Item | Description |
+|---|---|
+| Neutral | Where each brow goes when you smile. Set per brow. Defaults to the input's default value, and resets when you choose a different input |
+| Input / Output / Smile bars | The value of the chosen input and the value sent to the model. The line on a brow bar is the neutral value; the line on the smile bar is the threshold |
+| Threshold | The smile has to go above this value before the effect starts. Raise it if your brows move even with a straight face |
+| Smoothing | Smooths changes in the effect. Higher is smoother but reacts more slowly |
+| Port | The port number shown in the VTube Studio settings |
+
+#### Troubleshooting
+
+- **"Can't connect"**: Check that VTube Studio is running, that **Start API** is on, and that the port number matches the one in the VTS settings. The tool keeps retrying until it connects.
+- **"Not allowed"**: Press **Connect** again and click **Allow** in the VTS popup.
+- **"was not found in VTS"**: The input you chose is no longer in VTS. Press **Refresh list** and choose again.
+- **Nothing is sent**: Choose both brow inputs and the smile input. A brow and the smile cannot use the same input.
+
+### Keep the browser from pausing this page (one-time setup)
+
+- **You can minimize the browser.** But **do not close this tab**. If you close it, the brows go back to their original movement.
+- The browser's memory-saving features may pause tabs you have not looked at for a while. To prevent this, add this file as an exception. Copy the URL from the address bar of the tab where `brow-fix.html` is open (it looks like `file:///C:/...brow-fix.html`).
+- **Edge (Sleeping tabs)**: "…" (Settings and more) at the top right → Settings → System and performance → Performance → under "Never put these sites to sleep", click **Add**, paste the URL, and click **Add**.
+- **Chrome (Memory Saver)**: "⋮" at the top right → Settings → Performance → under "Always keep these sites active", click **Add**, choose "Add sites manually", paste the URL, and click **Add**.
+- If you can't add it, turn off "Sleeping tabs" in Edge or "Memory Saver" in Chrome on the same page.
+
+### Disclaimer
+
+- This tool is provided as is, without any warranty. The author is not responsible for any damage resulting from its use.
+- This is an unofficial tool for VTube Studio and is not affiliated with the developer of VTube Studio.
