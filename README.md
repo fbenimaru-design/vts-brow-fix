@@ -59,14 +59,14 @@ npm run mock         # 手動確認用：ws://localhost:8001 にモックVTSを�
 
 1. `assets/` の `face.webp`（眉なし）・`brow-screen-left.webp`・`brow-screen-right.webp` を置き換える。3枚とも同じキャンバスサイズ（いまは 1205×1525）にする。
 2. `node tools/embed-assets.js` を実行する。画像が Base64 で `brow-fix.html` に埋め込まれる（埋め込みが古いままだとテストが失敗する）。
-3. 眉の位置・角度・動く量は `brow-fix.html` の `BROW_ART`（線画のピクセル単位）で調整する。キャンバスサイズを変えたときは `FACE_ART` と、CSSの `.face-art` の `aspect-ratio` も合わせる。眉の欄は線画の上の透明な部分（いまは上から 240px）に置いている。
+3. 眉の位置・角度は `brow-fix.html` の `BROW_ART`（線画のピクセル単位）で調整する。キャンバスサイズを変えたときは `FACE_ART` と、CSSの `.face-art` の `aspect-ratio` も合わせる。眉の欄は線画の上の透明な部分（いまは上から 240px）に置いている。
 
 ## 構成
 
 | ファイル | 内容 |
 |---|---|
 | `brow-fix.html` | 本体（CSS/JS込み、外部依存なし） |
-| `assets/` | 顔の線画（眉なし）と左右の眉の画像。`preview.png` は重ねた見本 |
+| `assets/` | 顔の線画（眉なし）と左右の眉の画像 |
 | `tools/embed-assets.js` | `assets/` の画像を `brow-fix.html` に埋め込む |
 | `test/mock-vts.js` | VTS Public API のモックWebSocketサーバー |
 | `test/core.test.js` | 計算式の単体テスト（HTML内の `BEGIN CORE`〜`END CORE` を読み込む） |

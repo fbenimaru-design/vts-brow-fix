@@ -489,15 +489,11 @@ test("選んだ入力が動くと、その側の眉と欄だけハイライト�
       assert.ok(xs[0] < xs[1], "Rの欄が画面の左");
     } finally { clearInterval(timer); }
     await until(async () => { const v = await lit(); return !v[0] && !v[1]; }, 3000, "止まったら消える");
-    // 眉の画像は入力値に合わせて上下に動く（値が大きいほど上）。初期値では線画どおりの位置
-    const ty = (k) => page.$eval("#browShape" + k, (e) => { const m = e.style.transform.match(/translate\([^,]+,\s*(-?[\d.]+)%\)/); return m ? +m[1] : NaN; });
+    // 眉の画像は動かさず、線画どおりの位置に固定する
     mock.setValue("BrowRightY", 1);
-    await until(async () => (await ty("R")) < -1, 2000, "上へ動く");
-    mock.setValue("BrowRightY", 0);
-    await until(async () => (await ty("R")) > 1, 2000, "下へ動く");
-    mock.setValue("BrowRightY", 0.5);
-    await until(async () => Math.abs(await ty("R")) < 1e-3, 2000, "初期値で元の位置");
-    assert.ok(Math.abs(await ty("L")) < 10, "もう片方は入力どおり");
+    await sleep(200);
+    assert.deepEqual(await page.evaluate(() => ["L", "R"].map((k) => document.getElementById("browShape" + k).style.transform)),
+      ["translate(0%, 0%) rotate(0deg)", "translate(0%, 0%) rotate(0deg)"]);
     assert.deepEqual(page.errors, []);
   } finally { await ctx.close(); await mock.stop(); }
 });

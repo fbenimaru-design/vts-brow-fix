@@ -78,7 +78,7 @@
   .face { position: relative; width: 100%; max-width: 440px; margin: 0 auto; }
   .face-art { position: relative; width: 100%; aspect-ratio: 1205 / 1525; }
   .face-art img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
-  .brow-img { opacity: .35; filter: grayscale(1); transition: opacity .15s, filter .15s; will-change: transform; }
+  .brow-img { opacity: .35; filter: grayscale(1); transition: opacity .15s, filter .15s; }
   .brow-img.on { opacity: 1; filter: none; }
   .brow-img.moving { opacity: 1; filter: drop-shadow(0 0 4px #ff6f9c) drop-shadow(0 0 12px var(--pink)); }
   .slot { position: absolute; transform: translate(-50%, 0); display: flex; flex-direction: column; align-items: center; gap: 3px; }
@@ -324,12 +324,12 @@ const LS_SETTINGS = "vtsBrowFix.settings";
 const ERR_TOKEN_DENIED = 50;                 // ErrorID.TokenRequestDenied
 const ERR_TOKEN_ONGOING = 51;                // ErrorID.TokenRequestCurrentlyOngoing
 /** 線画に合わせる眉の調整値。x・y は線画のピクセル（1205×1525）、angle は度。
- *  travel は入力が最小〜最大まで動いたときの上下の移動量（線画のピクセル）。 */
+ *  眉は動かさず、この位置に固定する（入力が動くと光彩だけかかる）。 */
 const FACE_ART = { width: 1205, height: 1525 };
 const BROW_ART = {
   // cx・cy は回転の中心（線画での眉の中心）
-  R: { src: "browScreenLeft", cx: 307, cy: 676, x: 0, y: 0, angle: 0, travel: 90 },   // 画面の左の眉
-  L: { src: "browScreenRight", cx: 896, cy: 676, x: 0, y: 0, angle: 0, travel: 90 },  // 画面の右の眉
+  R: { src: "browScreenLeft", cx: 307, cy: 676, x: 0, y: 0, angle: 0 },   // 画面の左の眉
+  L: { src: "browScreenRight", cx: 896, cy: 676, x: 0, y: 0, angle: 0 },  // 画面の右の眉
 };
 const README_URL = "https://github.com/fbenimaru-design/vts-brow-fix#readme"; // 仮。公開時に確定する
 
@@ -487,6 +487,7 @@ for (const side of SIDES) {
   const a = BROW_ART[side.key];
   side.shape.src = ASSETS[a.src];
   side.shape.style.transformOrigin = (a.cx / FACE_ART.width * 100) + "% " + (a.cy / FACE_ART.height * 100) + "%";
+  side.shape.style.transform = "translate(" + (a.x / FACE_ART.width * 100) + "%, " + (a.y / FACE_ART.height * 100) + "%) rotate(" + a.angle + "deg)";
 }
 
 function setStatus(text, kind) { ui.status.textContent = text; ui.status.dataset.kind = kind || ""; }
@@ -902,20 +903,6 @@ function updateMotion(side, v, r) {
     side.shape.classList.toggle("moving", moving);
   }
 }
-/** 眉の画像を、入力値に合わせて上下に動かす（初期値の位置が線画どおり） */
-function placeBrow(side, v, r) {
-  const a = BROW_ART[side.key];
-  let dy = 0;
-  if (v && r) {
-    const span = r.max - r.min;
-    const norm = clamp((v.value - r.min) / span, 0, 1);
-    const def = clamp(((isFinite(r.def) ? r.def : (r.min + r.max) / 2) - r.min) / span, 0, 1);
-    dy = -(norm - def) * a.travel; // 値が大きいほど上へ
-  }
-  const tx = a.x / FACE_ART.width * 100, ty = (a.y + dy) / FACE_ART.height * 100;
-  const t = "translate(" + tx.toFixed(3) + "%, " + ty.toFixed(3) + "%) rotate(" + a.angle + "deg)";
-  if (side.shapeTransform !== t) { side.shape.style.transform = t; side.shapeTransform = t; }
-}
 function render() {
   const connected = state.phase === "connected";
   for (const side of SIDES) {
@@ -923,7 +910,6 @@ function render() {
     const v = connected ? state.vals.get(settings[side.nameKey]) : null;
     side.shape.classList.toggle("on", connected && !!settings[side.nameKey]);
     updateMotion(side, v, r);
-    placeBrow(side, v, r);
     if (v && r) {
       const span = r.max - r.min, n = neutralValue(side);
       setBar(side.barBrow, (v.value - r.min) / span, (n - r.min) / span);
