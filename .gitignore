@@ -2,3 +2,4 @@ node_modules/
 test/screenshots/
 .DS_Store
 assets/preview.png
+release/*.zip

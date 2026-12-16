@@ -1,4 +1,18 @@
 <!DOCTYPE html>
+<!--
+  困り眉ストッパー（Komari Brow Fix） for VTube Studio
+  作者 / Author: © べにまる海牛
+  公式の配布元（無料） / Official sources (free):
+    GitHub  https://github.com/fbenimaru-design/vts-brow-fix
+    Discord https://discord.gg/hSgfpEv7nt
+  有料で売られている場合は非公式です。 / If you see it being sold, that copy is unofficial.
+
+  利用規約の要約（全文は LICENSE） / Terms of use, summary (full text: LICENSE):
+    - 個人・商用の配信で無料で自由に使えます。 / Free to use in personal and commercial streams.
+    - 改変は自分で使う範囲なら可。 / You may modify it for your own use.
+    - 再配布・販売・有料サービスや商品への組み込みは禁止。 / No redistribution, selling, or inclusion in paid services or products.
+    - 無保証。 / No warranty.
+-->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -165,6 +179,12 @@
   #port { width: 7em; padding: 6px 8px; border-radius: 10px; border: 2px solid var(--gray); background: #fff; }
   #port:disabled { opacity: .55; }
 
+  /* 画面下部：配布元と作者。控えめに、色を使わない */
+  .site-footer { margin-top: 20px; text-align: center; font-size: 12px; line-height: 1.7; color: var(--ink); overflow-wrap: anywhere; }
+  .site-footer p { margin: 2px 0; }
+  .site-footer a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+  .site-footer a:hover { color: var(--ink-strong); }
+
   @media (max-width: 560px) {
     .wrap { padding: 10px 10px 30px; }
     header h1 { flex-basis: 100%; }
@@ -309,6 +329,12 @@
       <input type="number" id="port" min="1" max="65535" value="8001">
     </label>
   </details>
+
+  <footer class="site-footer">
+    <p><a id="lnkReport" target="_blank" rel="noopener noreferrer" data-i18n="report"></a></p>
+    <p id="officialNote"></p>
+    <p class="copyright" lang="ja">© べにまる海牛</p>
+  </footer>
 </div>
 
 <script>
@@ -342,9 +368,11 @@ const BROW_ART = {
   R: { src: "browScreenLeft", cx: 307, cy: 676, x: 0, y: 0, angle: 0 },   // 画面の左の眉
   L: { src: "browScreenRight", cx: 896, cy: 676, x: 0, y: 0, angle: 0 },  // 画面の右の眉
 };
-const README_URL = { // 仮。公開時に確定する
-  ja: "https://github.com/fbenimaru-design/vts-brow-fix#readme",
-  en: "https://github.com/fbenimaru-design/vts-brow-fix#english",
+const REPO_URL = "https://github.com/fbenimaru-design/vts-brow-fix";
+const DISCORD_URL = "https://discord.gg/hSgfpEv7nt";
+const README_URL = {
+  ja: REPO_URL + "#readme",
+  en: REPO_URL + "#english",
 };
 
 /* ====================== 言語（日本語／英語） ====================== */
@@ -378,6 +406,8 @@ const I18N = {
     eVtsError: "VTSがエラーを返しました", eNotOpen: "未接続です", eTimeout: "VTSから応答がありません（{type}）",
     eAborted: "中断しました", eNoToken: "トークンを受け取れませんでした",
     eAuthFailed: "認証に失敗しました", eAuthFailedReason: "認証に失敗しました（{reason}）",
+    report: "不具合の報告・質問（Discord）",
+    officialNote: "公式の配布は{github}と{discord}のみ、無料です。有料で売られている場合は非公式です。",
   },
   en: {
     docTitle: "Komari Brow Stopper (for VTube Studio)", appTitle: "Komari Brow Stopper", help: "? Help",
@@ -408,6 +438,8 @@ const I18N = {
     eVtsError: "VTS returned an error", eNotOpen: "Not connected", eTimeout: "No response from VTS ({type})",
     eAborted: "Aborted", eNoToken: "No token was received",
     eAuthFailed: "Authentication failed", eAuthFailedReason: "Authentication failed ({reason})",
+    report: "Report a problem / ask a question (Discord)",
+    officialNote: "The only official sources are {github} and {discord}, and it is free. If you see it being sold, that copy is unofficial.",
   },
 };
 function detectLang() {
@@ -1105,6 +1137,8 @@ function applyLang() {
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
   ui.btnHelp.href = README_URL[lang];
+  $("lnkReport").href = DISCORD_URL;
+  renderOfficialNote();
   $("langJa").setAttribute("aria-pressed", String(lang === "ja"));
   $("langEn").setAttribute("aria-pressed", String(lang === "en"));
   // プルダウンの見出しと項目
@@ -1116,6 +1150,25 @@ function applyLang() {
   }
   updateNeutralUI();
   paintMessages();
+}
+/** 「公式の配布は…」の文に、配布元のリンクを差し込む */
+function renderOfficialNote() {
+  const [po, pc] = lang === "ja" ? ["（", "）"] : [" (", ")"];
+  const links = {
+    github: [REPO_URL, "GitHub" + po + REPO_URL.replace(/^https:\/\//, "") + pc],
+    discord: [DISCORD_URL, "Discord" + po + DISCORD_URL.replace(/^https:\/\//, "") + pc],
+  };
+  const el = $("officialNote");
+  el.textContent = "";
+  for (const part of t("officialNote").split(/(\{github\}|\{discord\})/)) {
+    const m = part.match(/^\{(github|discord)\}$/);
+    if (!m) { if (part) el.append(part); continue; }
+    const a = document.createElement("a");
+    a.id = m[1] === "github" ? "lnkGithub" : "lnkDiscord";
+    a.href = links[m[1]][0]; a.textContent = links[m[1]][1];
+    a.target = "_blank"; a.rel = "noopener noreferrer";
+    el.append(a);
+  }
 }
 function setLang(next) {
   if (next === lang) return;

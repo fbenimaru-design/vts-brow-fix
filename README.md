@@ -2,9 +2,16 @@
 
 笑顔の量に応じて左右の眉を中立値へ寄せた値を、カスタムパラメータ `KomariBrowFixL`（左）・`KomariBrowFixR`（右）としてVTSに送るツール。
 
-- 配布物は **`brow-fix.html` の1ファイルだけ**。ダブルクリックでChrome/Edgeから開く。インストール・ネット接続は不要。
+- 本体は **`brow-fix.html` の1ファイルだけ**。ダブルクリックでChrome/Edgeから開く。インストール・ネット接続は不要。
 - 画面の「使い方」ボタンはこのREADMEを開く。
 - 画面は日本語と英語に対応（右上で切り替え）。English instructions: see [English](#english).
+
+> **公式の配布は GitHub（https://github.com/fbenimaru-design/vts-brow-fix）と Discord（https://discord.gg/hSgfpEv7nt）のみ、無料です。有料で売られている場合は非公式です。**
+
+## ダウンロード
+
+- 最新版：[komari-brow-fix.zip](https://github.com/fbenimaru-design/vts-brow-fix/releases/latest/download/komari-brow-fix.zip)（[リリース一覧](https://github.com/fbenimaru-design/vts-brow-fix/releases)）
+- zipを展開し、中の `brow-fix.html` を開く。更新するときは、新しい `brow-fix.html` で上書きする（設定と許可はブラウザに残る）。
 
 ## 使い方
 
@@ -44,10 +51,25 @@
 
 画面の文言は、Edgeは[Microsoftのサポート記事](https://support.microsoft.com/ja-JP/edge/learn-about-performance-features-in-microsoft-edge)、ChromeはMac版Chrome 159の日本語設定画面で確認した（2026年12月時点）。
 
+## 不具合の報告・質問
+
+Discord（https://discord.gg/hSgfpEv7nt）へどうぞ。画面の下の「不具合の報告・質問（Discord）」からも開けます。
+
+## 利用規約
+
+全文は [LICENSE](LICENSE)（日本語・英語）。要約：
+
+- 個人の配信・商用の配信のどちらでも、無料で自由に使えます。
+- 自分で使う範囲なら改変してかまいません。改変したものを他人に渡すことはできません。
+- 再配布・販売・有料のサービスや商品への組み込みは禁止です。
+- 公式の配布は GitHub（https://github.com/fbenimaru-design/vts-brow-fix）と Discord（https://discord.gg/hSgfpEv7nt）のみ、無料です。有料で売られている場合は非公式です。
+
 ## 免責
 
 - このツールは無保証で提供します。利用によって生じたいかなる損害についても、作者は責任を負いません。
 - VTube Studio の非公式ツールです。VTube Studio の開発元とは関係ありません。
+
+© べにまる海牛
 
 ## 開発者向け
 
@@ -60,6 +82,12 @@ npm run mock         # 手動確認用：ws://localhost:8001 にモックVTSを�
 - E2EはインストールされたGoogle Chromeを使う（`PW_CHANNEL` で変更可）。
 - 「裏のタブ」のテストは実ウィンドウのChromeを数秒開く。開きたくない場合は `SKIP_HEADED=1 npm test`。
 - スクリーンショットは `test/screenshots/` に出る。
+
+### 配布用zipを作るとき
+
+1. `package.json` の `version` を上げる。
+2. `npm run release` を実行する。`release/komari-brow-fix.zip`（`brow-fix.html`・`README.md`・`LICENSE`）ができる。
+3. zipのファイル名にバージョン番号は入れない。GitHubのReleaseに毎回同じ名前で添付すると、`releases/latest/download/komari-brow-fix.zip` がいつも最新版を指す。
 
 ### 顔の線画を差し替えるとき
 
@@ -74,6 +102,9 @@ npm run mock         # 手動確認用：ws://localhost:8001 にモックVTSを�
 | `brow-fix.html` | 本体（CSS/JS込み、外部依存なし） |
 | `assets/` | 顔の線画（眉なし）と左右の眉の画像 |
 | `tools/embed-assets.js` | `assets/` の画像を `brow-fix.html` に埋め込む |
+| `tools/make-release.js` | 配布用zip（`release/komari-brow-fix.zip`）を作る |
+| `release/notes-v*.md` | Releaseのリリースノート（日本語・英語） |
+| `LICENSE` | 利用規約（日本語・英語） |
 | `test/mock-vts.js` | VTS Public API のモックWebSocketサーバー |
 | `test/core.test.js` | 計算式の単体テスト（HTML内の `BEGIN CORE`〜`END CORE` を読み込む） |
 | `test/mock.test.js` | モック自体の動作確認 |
@@ -97,6 +128,13 @@ Komari Brow Stopper is a small tool for VTube Studio. When you smile, many model
 
 - Everything is in **one file, `brow-fix.html`**. Double-click it to open it in Chrome or Edge. No installation or internet connection is needed.
 - The screen is available in Japanese and English. Switch with the "日本語 / English" button at the top right.
+
+> **The only official sources are GitHub (https://github.com/fbenimaru-design/vts-brow-fix) and Discord (https://discord.gg/hSgfpEv7nt), and it is free. If you see it being sold, that copy is unofficial.**
+
+### Download
+
+- Latest version: [komari-brow-fix.zip](https://github.com/fbenimaru-design/vts-brow-fix/releases/latest/download/komari-brow-fix.zip) ([all releases](https://github.com/fbenimaru-design/vts-brow-fix/releases))
+- Unzip it and open `brow-fix.html`. To update, overwrite it with the new `brow-fix.html` (your settings and the VTS approval stay in the browser).
 
 ### How to use
 
@@ -134,7 +172,22 @@ Komari Brow Stopper is a small tool for VTube Studio. When you smile, many model
 - **Chrome (Memory Saver)**: "⋮" at the top right → Settings → Performance → under "Always keep these sites active", click **Add**, choose "Add sites manually", paste the URL, and click **Add**.
 - If you can't add it, turn off "Sleeping tabs" in Edge or "Memory Saver" in Chrome on the same page.
 
+### Report a problem / ask a question
+
+Please use Discord (https://discord.gg/hSgfpEv7nt). You can also open it from "Report a problem / ask a question (Discord)" at the bottom of the screen.
+
+### Terms of use
+
+The full text is in [LICENSE](LICENSE) (Japanese and English). Summary:
+
+- You may use it freely and at no cost, in both personal and commercial streams.
+- You may modify it for your own use. You may not give a modified version to others.
+- Redistributing, selling, or including it in a paid service or product is prohibited.
+- The only official sources are GitHub (https://github.com/fbenimaru-design/vts-brow-fix) and Discord (https://discord.gg/hSgfpEv7nt), and it is free. If you see it being sold, that copy is unofficial.
+
 ### Disclaimer
 
 - This tool is provided as is, without any warranty. The author is not responsible for any damage resulting from its use.
 - This is an unofficial tool for VTube Studio and is not affiliated with the developer of VTube Studio.
+
+© べにまる海牛

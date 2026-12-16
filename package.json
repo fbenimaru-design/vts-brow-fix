@@ -1,17 +1,18 @@
 {
   "name": "vts-brow-fix",
-  "version": "1.0.0",
-  "description": "",
+  "version": "0.1.0",
+  "description": "困り眉ストッパー（Komari Brow Fix） for VTube Studio",
   "directories": {
     "test": "test"
   },
   "scripts": {
     "test": "node --test --test-concurrency=1 test/*.test.js",
-    "mock": "node test/mock-vts.js 8001"
+    "mock": "node test/mock-vts.js 8001",
+    "release": "node tools/make-release.js"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "べにまる海牛",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "commonjs",
   "devDependencies": {
     "playwright": "^1.66.0",
