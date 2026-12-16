@@ -453,6 +453,22 @@ test("使い方はREADMEへ：画面には「使い方」ボタンだけ、READM
   } finally { await ctx.close(); }
 });
 
+test("線画（assets/）がHTMLに埋め込まれ、元の画像と一致して表示される", async () => {
+  const { build, BEGIN, END } = require("../tools/embed-assets");
+  const html = fs.readFileSync(path.join(__dirname, "..", "brow-fix.html"), "utf8");
+  const embedded = html.slice(html.indexOf(BEGIN), html.indexOf(END) + END.length);
+  assert.equal(embedded, build(), "assets/ を変えたら node tools/embed-assets.js を実行すること");
+  const ctx = await browser.newContext();
+  try {
+    const page = await openPage(ctx);
+    const sizes = await page.evaluate(async () => Promise.all(["faceImg", "browShapeL", "browShapeR"].map(async (id) => {
+      const e = document.getElementById(id); await e.decode(); return [e.naturalWidth, e.naturalHeight];
+    })));
+    assert.deepEqual(sizes, [[1205, 1525], [1205, 1525], [1205, 1525]]);
+    assert.deepEqual(page.errors, []);
+  } finally { await ctx.close(); }
+});
+
 test("選んだ入力が動くと、その側の眉と欄だけハイライトする", async () => {
   const mock = await new MockVTS({ port: 0 }).start();
   const ctx = await browser.newContext();
@@ -473,6 +489,15 @@ test("選んだ入力が動くと、その側の眉と欄だけハイライト�
       assert.ok(xs[0] < xs[1], "Rの欄が画面の左");
     } finally { clearInterval(timer); }
     await until(async () => { const v = await lit(); return !v[0] && !v[1]; }, 3000, "止まったら消える");
+    // 眉の画像は入力値に合わせて上下に動く（値が大きいほど上）。初期値では線画どおりの位置
+    const ty = (k) => page.$eval("#browShape" + k, (e) => { const m = e.style.transform.match(/translate\([^,]+,\s*(-?[\d.]+)%\)/); return m ? +m[1] : NaN; });
+    mock.setValue("BrowRightY", 1);
+    await until(async () => (await ty("R")) < -1, 2000, "上へ動く");
+    mock.setValue("BrowRightY", 0);
+    await until(async () => (await ty("R")) > 1, 2000, "下へ動く");
+    mock.setValue("BrowRightY", 0.5);
+    await until(async () => Math.abs(await ty("R")) < 1e-3, 2000, "初期値で元の位置");
+    assert.ok(Math.abs(await ty("L")) < 10, "もう片方は入力どおり");
     assert.deepEqual(page.errors, []);
   } finally { await ctx.close(); await mock.stop(); }
 });
@@ -486,7 +511,7 @@ test("UIが崩れない（PC幅・狭い幅）", async () => {
     try {
       const page = await openPage(ctx, mock.port);
       await page.screenshot({ path: path.join(SHOTS, name + "-initial.png"), fullPage: true });
-      mock.setValue("MouthSmile", 0.7); mock.setValue("BrowRightY", 0.3);
+      mock.setValue("MouthSmile", 0); mock.setValue("BrowRightY", 0.5);
       await connectAndSelect(page, mock);
       // 片眉を上げている状態（ハイライト表示）を撮る
       let t = 0;
@@ -494,15 +519,25 @@ test("UIが崩れない（PC幅・狭い幅）", async () => {
       timers.push(timer);
       await until(() => page.$eval("#slotL", (e) => e.classList.contains("moving")), 2000, "ハイライト");
       // 欄どうしが重ならず、顔の中に収まる
-      const boxes = await page.evaluate(() => ["#slotR", "#slotL", "#slotSmile", ".face"].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
-      const [bR, bL, bS, face] = boxes;
+      const boxes = await page.evaluate(() => ["#slotR", "#slotL", "#slotSmile", ".face", ".face-art"].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
+      const [bR, bL, bS, face, art] = boxes;
       assert.ok(bR[2] <= bL[0], name + " 眉の欄が重ならない");
       for (const b of [bR, bL, bS]) assert.ok(b[0] >= face[0] - 0.5 && b[2] <= face[2] + 0.5 && b[1] >= face[1] - 0.5 && b[3] <= face[3] + 0.5, name + " 顔の中");
+      // 線画は上から 240/1525 まで透明。眉の欄はその余白に収め、輪郭の線にかけない
+      const outlineTop = art[1] + (art[3] - art[1]) * 240 / 1525;
+      for (const b of [bR, bL]) assert.ok(b[3] <= outlineTop, `${name} 眉の欄が輪郭にかからない（下端${b[3].toFixed(1)} 輪郭${outlineTop.toFixed(1)}）`);
+      assert.ok(bS[1] >= art[3] - 0.5, name + " 笑顔の欄は顔の下");
       await sleep(400); // ハイライトの色の切り替わりを待つ
       await page.mouse.move(0, 0);
       await page.screenshot({ path: path.join(SHOTS, name + "-connected.png"), fullPage: true });
       clearInterval(timer);
-      mock.setValue("BrowLeftY", 0.15);
+      // 笑顔のとき
+      mock.setValue("BrowLeftY", 0.15); mock.setValue("BrowRightY", 0.3); mock.setValue("MouthSmile", 1);
+      await until(async () => (await page.textContent("#valEffect")) === "100%", 3000, "効き具合100%");
+      await until(() => page.evaluate(() => !document.querySelector(".moving")), 3000, "ハイライトが消える");
+      await sleep(400); // 光彩が消えるのを待つ
+      await page.screenshot({ path: path.join(SHOTS, name + "-smile.png"), fullPage: true });
+      mock.setValue("MouthSmile", 0.7);
       await page.click("#cardAdvanced summary");
       await sleep(600);
       const overflow = await page.evaluate(() => {
