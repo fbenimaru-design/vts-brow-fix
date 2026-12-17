@@ -15,15 +15,44 @@
 
 ## 使い方
 
-1. VTube Studioの設定（歯車アイコン）で「**APIを起動**」（Start API）をONにする。ポート番号（通常は8001）もここに表示される。
-2. `brow-fix.html` を開いたまま「**接続**」を押し、VTube Studioの画面に出るポップアップで**許可**する。2回目からは自動でつながる。
-3. 顔のイラストで、それぞれの眉の位置にある欄から**眉の入力**を、口元の欄から**笑顔の入力**を選ぶ。
-   - 欄は画面で見たままの位置にある。片眉を上げると、その入力を選んだ側の眉と欄が光るので、どちらの欄かを確かめられる。
-   - 眉の入力が1つしかないモデルでは、両方の欄に同じ入力を選んでかまわない。
-   - はじめて接続したときは、VTSに入力があれば、眉の欄に `Brows`、笑顔の欄に `MouthSmile` が自動で選ばれる。一度自分で選んだ欄は、その選択が保存され、自動では変わらない。
-4. VTube Studioのモデル設定で、左眉と右眉のパラメータの入力を、それぞれ `KomariBrowFixL` と `KomariBrowFixR` に差し替える。
-   - 各欄の下に、その欄の出力先（`KomariBrowFixL`／`KomariBrowFixR`）が表示されている。画面の左の欄が `KomariBrowFixR`（モデルの右眉。モデルを正面から見ると画面の左にある）、画面の右の欄が `KomariBrowFixL`（モデルの左眉）。
-5. 笑顔を作りながら「**強さ**」を調整する。0%で何もしない。100%で満面の笑みのときに眉が完全に中立になる。100%を超えると、軽い笑顔でもしっかり戻す。「効き具合」は、いま眉をどれだけ中立へ寄せているかを表す。
+画像の番号（①②）は、文中の番号と対応している。
+
+**1. VTSで「APIを起動」をオンにする**
+
+VTube Studioの設定（歯車アイコン）で「**APIを起動**」（Start API、プラグインを許可）をONにする。ポート番号（通常は8001）もここに出る。
+
+**2. 「接続」を押して、VTSの画面で許可する**
+
+`brow-fix.html` を開いて「**接続**」を押す（①）。「VTSで許可を待っています」と出たら（②）、**VTube Studioの画面に切り替えて**ポップアップの「許可」を押す。
+
+> 許可のポップアップは**VTSの画面に出る**。ブラウザを見たままだと気づかないので注意。2回目からは自動でつながる。
+
+![「接続」ボタンと、許可を待っている表示](docs/images/step2-connect.png)
+
+**3. 眉と笑顔の入力が選ばれているか確かめる**
+
+眉の欄に `Brows`（①）、笑顔の欄に `MouthSmile`（②）が自動で選ばれていればOK。違うときは欄から選ぶ。
+
+![眉の欄のBrowsと笑顔の欄のMouthSmile](docs/images/step3-inputs.png)
+
+**4. VTSのモデル設定で、Brow Form（眉の変形）の入力を差し替える**
+
+「Brow Form Left」の IN を `KomariBrowFixL` に、「Brow Form Right」の IN を `KomariBrowFixR` に変える（①）。「Brow Height（眉の高さ）」の IN は**そのままでよい**（②）。
+
+![VTSのモデル設定：Brow Form LeftのINがKomariBrowFixL、Brow Height RightのINはBrowRightYのまま](docs/images/step4-vts-brow-form.jpg)
+
+**5. 笑いながら「強さ」を調整する**
+
+笑顔を作りながら「**強さ**」（①）を動かし、笑っても眉が困り眉にならないところに合わせる。
+
+![「強さ」のバーと、笑っても困り眉にならないモデル](docs/images/step5-strength.jpg)
+
+### 補足
+
+- 「強さ」は0%で何もしない。100%で満面の笑みのときに眉が完全に中立になる。100%を超えると、軽い笑顔でもしっかり戻す。「効き具合」は、いま眉をどれだけ中立へ寄せているかを表す。
+- 眉の欄は画面で見たままの位置にある。画面の左の欄が `KomariBrowFixR`（モデルの右眉）、画面の右の欄が `KomariBrowFixL`（モデルの左眉）へ送る。欄の下に送り先の名前が出ている。
+- 片眉を上げると、その入力を選んだ側の眉と欄が光る。眉の入力が1つしかないモデルでは、両方の欄に同じ入力を選んでかまわない。
+- `Brows` と `MouthSmile` が自動で選ばれるのは、VTSにその入力があって、まだ自分で選んでいない欄だけ。一度自分で選んだ欄は、その選択が保存される。
 
 ### 詳細設定
 
@@ -99,6 +128,12 @@ npm run mock         # 手動確認用：ws://localhost:8001 にモックVTSを�
 2. `node tools/embed-assets.js` を実行する。画像が Base64 で `brow-fix.html` に埋め込まれる（埋め込みが古いままだとテストが失敗する）。
 3. 眉の位置・角度は `brow-fix.html` の `BROW_ART`（線画のピクセル単位）で調整する。キャンバスサイズを変えたときは `FACE_ART` と、CSSの `.face-art` の `aspect-ratio` も合わせる。眉の欄は線画の上の透明な部分（いまは上から 240px）に置いている。
 
+### 使い方の画像を作り直すとき
+
+1. VTSの録画（OBSの mp4）を `docs/images/src/` に置く。録画はリポジトリに入れない（`.gitignore` 済み）。
+2. `node tools/make-doc-images.js` を実行する。ツールの画面はモックVTSにつないで撮り、VTSの画面は録画から切り出す。番号と枠を描いて `docs/images/` に書き出す。
+3. 切り出す録画のファイル名・秒数・範囲と、枠の位置は `tools/make-doc-images.js` に書いてある。録画を撮り直したら合わせて直す。
+
 ## 構成
 
 | ファイル | 内容 |
@@ -107,6 +142,8 @@ npm run mock         # 手動確認用：ws://localhost:8001 にモックVTSを�
 | `assets/` | 顔の線画（眉なし）と左右の眉の画像、プラグイン用アイコン（`icon.png`、128×128。VTSの許可ポップアップに出る） |
 | `tools/embed-assets.js` | `assets/` の画像（線画とアイコン）を `brow-fix.html` に埋め込む |
 | `tools/make-release.js` | 配布用zip（`release/komari-brow-fix.zip`）を作る |
+| `tools/make-doc-images.js` | 使い方の画像（`docs/images/`）を作る |
+| `docs/images/` | 使い方の画像（手順ごとに1枚） |
 | `release/notes-v*.md` | Releaseのリリースノート（日本語・英語） |
 | `LICENSE` | 利用規約（日本語・英語） |
 | `test/mock-vts.js` | VTS Public API のモックWebSocketサーバー |
@@ -142,15 +179,44 @@ Komari Brow Stopper is a small tool for VTube Studio. When you smile, many model
 
 ### How to use
 
-1. In VTube Studio settings (gear icon), turn on **Start API**. The port number (usually 8001) is shown there too.
-2. With `brow-fix.html` open, press **Connect**, then click **Allow** in the popup that appears in VTube Studio. From the second time on, it connects automatically.
-3. On the face illustration, choose a **brow input** in the box above each brow, and the **smile input** in the box under the chin.
-   - The boxes are placed where you see each brow on the screen. When you raise one brow, the brow and the box for that input glow, so you can check which box is which.
-   - If your model has only one brow input, you can choose the same input for both boxes.
-   - The first time you connect, `Brows` is chosen for both brow boxes and `MouthSmile` for the smile box, if VTS has them. Once you choose a box yourself, your choice is saved and is not changed automatically.
-4. In the VTube Studio model settings, change the input of the left and right brow parameters to `KomariBrowFixL` and `KomariBrowFixR`.
-   - The output name of each box is shown under it. The box on the left of the screen is `KomariBrowFixR` (the model's right brow, which appears on the left when the model faces you). The box on the right of the screen is `KomariBrowFixL` (the model's left brow).
-5. While smiling, adjust **Strength**. At 0% it does nothing. At 100% the brows become fully neutral at your biggest smile. Above 100%, even a light smile brings them back firmly. **Effect** shows how much the brows are being pulled toward neutral right now.
+The numbers in the pictures (1, 2) match the numbers in the text. The pictures show the Japanese screen.
+
+**1. Turn on the API in VTS**
+
+In VTube Studio settings (gear icon), turn on **Start API** (allows plugins). The port number (usually 8001) is shown there too.
+
+**2. Press Connect, then allow it in VTS**
+
+Open `brow-fix.html` and press **Connect** (1). When it says it is waiting for approval in VTS (2), **switch to the VTube Studio window** and click **Allow** in the popup.
+
+> The approval popup appears **in VTS, not in the browser**. If you keep looking at the browser, you will miss it. From the second time on, it connects automatically.
+
+![The Connect button and the waiting-for-approval message](docs/images/step2-connect.png)
+
+**3. Check the brow and smile inputs**
+
+If `Brows` is chosen in the brow boxes (1) and `MouthSmile` in the smile box (2), you are set. If not, choose them from the boxes.
+
+![Brows in the brow boxes and MouthSmile in the smile box](docs/images/step3-inputs.png)
+
+**4. In the VTS model settings, replace the input of Brow Form**
+
+Change the IN of "Brow Form Left" to `KomariBrowFixL`, and the IN of "Brow Form Right" to `KomariBrowFixR` (1). **Leave the IN of "Brow Height" as it is** (2).
+
+![VTS model settings: the IN of Brow Form Left is KomariBrowFixL, and the IN of Brow Height Right stays BrowRightY](docs/images/step4-vts-brow-form.jpg)
+
+**5. Adjust Strength while smiling**
+
+While smiling, move **Strength** (1) until your brows no longer look troubled when you smile.
+
+![The Strength slider and a smiling model without troubled brows](docs/images/step5-strength.jpg)
+
+#### Notes
+
+- At 0%, Strength does nothing. At 100% the brows become fully neutral at your biggest smile. Above 100%, even a light smile brings them back firmly. **Effect** shows how much the brows are being pulled toward neutral right now.
+- The brow boxes are placed where you see each brow on the screen. The box on the left of the screen sends to `KomariBrowFixR` (the model's right brow), and the box on the right sends to `KomariBrowFixL` (the model's left brow). The name is shown under each box.
+- When you raise one brow, the brow and the box for that input glow. If your model has only one brow input, you can choose the same input for both boxes.
+- `Brows` and `MouthSmile` are chosen automatically only if VTS has them and you have not chosen that box yourself. Once you choose a box, your choice is saved.
 
 #### Advanced settings
 

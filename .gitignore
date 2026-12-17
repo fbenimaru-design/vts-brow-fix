@@ -3,3 +3,4 @@ test/screenshots/
 .DS_Store
 assets/preview.png
 release/*.zip
+docs/images/src/

@@ -50,3 +50,19 @@ test("リリースノート：日本語と英語、zipの名前と配布元", ()
   for (const part of [ja, en]) for (const s of [ZIP_NAME, REPO, DISCORD]) assert.ok(part.includes(s), s);
   assert.ok(/[぀-ヿ]/.test(ja) && !/[぀-ヿ]/.test(en.replace("© べにまる海牛（Benimaru Umiushi）", "")), "英語の節に日本語が混じらない");
 });
+
+test("README：使い方の手順ごとの画像（日本語・英語とも）。画像はリポジトリにあり、録画は入れない", () => {
+  const readme = read("README.md");
+  const en = readme.slice(readme.indexOf("\n## English"));
+  const ja = readme.slice(0, readme.indexOf("\n## English"));
+  const IMGS = ["step2-connect.png", "step3-inputs.png", "step4-vts-brow-form.jpg", "step5-strength.jpg"];
+  for (const [name, part] of [["日本語", ja], ["English", en]]) {
+    const srcs = [...part.matchAll(/!\[[^\]]+\]\(([^)]+)\)/g)].map((m) => m[1]);
+    assert.deepEqual(srcs, IMGS.map((f) => "docs/images/" + f), name + "：画像の並び");
+  }
+  for (const f of IMGS) assert.ok(fs.statSync(path.join(ROOT, "docs", "images", f)).size > 10000, f);
+  // 手順の要点
+  for (const s of ["APIを起動", "VTube Studioの画面に切り替えて", "VTSの画面に出る", "`Brows`", "`MouthSmile`", "Brow Form Left", "Brow Form Right", "Brow Height（眉の高さ）", "そのままでよい", "強さ"]) assert.ok(ja.includes(s), "日本語: " + s);
+  for (const s of ["Start API", "switch to the VTube Studio window", "in VTS, not in the browser", "Brow Form Left", "Brow Form Right", "Leave the IN of \"Brow Height\" as it is", "Strength"]) assert.ok(en.includes(s), "English: " + s);
+  assert.match(read(".gitignore"), /^docs\/images\/src\/$/m, "録画はリポジトリに入れない");
+});
