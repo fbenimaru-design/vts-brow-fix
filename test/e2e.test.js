@@ -88,7 +88,7 @@ test("file://から接続・初回認証・一覧・左右のパラメータ作�
     assert.equal(tokReq.pluginDeveloper, auth.pluginDeveloper);
     for (const s of [tokReq.pluginName, tokReq.pluginDeveloper]) assert.ok(s.length >= 3 && s.length <= 32);
     assert.equal(tokReq.pluginName, "Komari Brow Fix");
-    assert.equal(tokReq.pluginDeveloper, "べにまる海牛");
+    assert.equal(tokReq.pluginDeveloper, "Benimaru Expression Lab");
     // アイコン：assets/icon.png（128×128のPNG）を data: を外した Base64 で送る
     const icon = fs.readFileSync(path.join(__dirname, "..", "assets", "icon.png"));
     assert.equal(tokReq.pluginIcon, icon.toString("base64"));
