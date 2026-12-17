@@ -46,11 +46,12 @@
 
 - ブラウザは**最小化してかまいません**。ただし、**このタブは閉じないでください**。閉じると眉は元の動きに戻ります。
 - ブラウザの省メモリ機能は、しばらく見ていないタブを止めることがあります。止められないように、このファイルを例外に登録します。登録するURLは、`brow-fix.html` を開いているタブのアドレスバーからコピーします（`file:///C:/...brow-fix.html` の形です）。
-- **Edge（スリープ中のタブ）**：右上の「…」（設定など）→「設定」→「システムとパフォーマンス」→「パフォーマンス」→「これらのサイトを常にアクティブに保つ」の「サイトの追加」を押し、URLを貼り付けて「追加」を押す。
-- **Chrome（メモリセーバー）**：右上の「︙」→「設定」→「パフォーマンス」→「常にアクティブにするサイト」の「追加」→「サイトを手動で追加」を選び、URLを貼り付けて「追加」を押す。
+- **Edge（スリープ中のタブ）**：右上の「…」（設定など）→「その他のツール」→「パフォーマンス」を開く。出てきたパネルの右上の「…」→「パフォーマンス設定の管理」を選ぶと、パフォーマンスの設定画面が開く。「これらのサイトを常にアクティブに保つ」の「サイトの追加」を押し、URLを貼り付けて「追加」を押す。
+- **Chrome（メモリセーバー）**：右上の「︙」→「その他のツール」→「パフォーマンス」を開く。「常にアクティブにするサイト」の「追加」→「サイトを手動で追加」を選び、URLを貼り付けて「追加」を押す。
+- どちらも「設定」→（Edgeは「システムとパフォーマンス」→）「パフォーマンス」からでも同じ画面を開ける。
 - うまく登録できないときは、同じ画面でEdgeの「スリープ中のタブ」またはChromeの「メモリセーバー」をオフにする。
 
-画面の文言は、Edgeは[Microsoftのサポート記事](https://support.microsoft.com/ja-JP/edge/learn-about-performance-features-in-microsoft-edge)、ChromeはMac版Chrome 159の日本語設定画面で確認した（2026年12月時点）。
+画面の文言は、Edgeは[Microsoftのサポート記事](https://support.microsoft.com/ja-JP/edge/learn-about-performance-features-in-microsoft-edge)、ChromeはMac版Chrome 159の日本語設定画面で確認した（2026年12月時点）。「その他のツール」から開く道順は、Windowsの実機で確認した。
 
 ## 不具合の報告・質問
 
@@ -172,8 +173,9 @@ Komari Brow Stopper is a small tool for VTube Studio. When you smile, many model
 
 - **You can minimize the browser.** But **do not close this tab**. If you close it, the brows go back to their original movement.
 - The browser's memory-saving features may pause tabs you have not looked at for a while. To prevent this, add this file as an exception. Copy the URL from the address bar of the tab where `brow-fix.html` is open (it looks like `file:///C:/...brow-fix.html`).
-- **Edge (Sleeping tabs)**: "…" (Settings and more) at the top right → Settings → System and performance → Performance → under "Never put these sites to sleep", click **Add**, paste the URL, and click **Add**.
-- **Chrome (Memory Saver)**: "⋮" at the top right → Settings → Performance → under "Always keep these sites active", click **Add**, choose "Add sites manually", paste the URL, and click **Add**.
+- **Edge (Sleeping tabs)**: "…" (Settings and more) at the top right → More tools → Performance. In the panel that opens, click "…" at its top right and choose "Manage performance settings" to open the Performance settings page. Under "Never put these sites to sleep", click **Add**, paste the URL, and click **Add**.
+- **Chrome (Memory Saver)**: "⋮" at the top right → More tools → Performance. Under "Always keep these sites active", click **Add**, choose "Add sites manually", paste the URL, and click **Add**.
+- In both browsers you can also reach the same page from Settings → Performance (in Edge, Settings → System and performance → Performance).
 - If you can't add it, turn off "Sleeping tabs" in Edge or "Memory Saver" in Chrome on the same page.
 
 ### Report a problem / ask a question
