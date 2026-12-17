@@ -577,6 +577,31 @@ test("画面下部：報告リンク・公式の配布元・作者表記（日�
   } finally { await ctx.close(); }
 });
 
+test("詳細設定のバーの両端に、動かすとどうなるかの言葉（日本語・英語）。中立値は入力の範囲", async () => {
+  const mock = await new MockVTS({ port: 0 }).start();
+  const ctx = await browser.newContext();
+  try {
+    const page = await openPage(ctx, mock.port);
+    await page.click("#cardAdvanced summary");
+    const ends = (id) => page.$eval(id, (e) => [...e.closest(".field").querySelectorAll(".range-ends span")].map((s) => s.textContent));
+    assert.deepEqual(await ends("#threshold"), ["すぐ効く", "大きく笑うと効く"]);
+    assert.deepEqual(await ends("#smoothing"), ["反応が速い", "なめらか"]);
+    assert.deepEqual(await ends("#neutralL"), ["—", "—"], "未接続では範囲が分からない");
+    await connectAndSelect(page, mock);
+    // BrowLeftY（モック）の範囲は 0〜1
+    await until(async () => (await ends("#neutralL"))[0] !== "—", 5000, "中立値の範囲");
+    assert.deepEqual(await ends("#neutralL"), ["0.00", "1.00"]);
+    assert.deepEqual(await ends("#neutralR"), ["0.00", "1.00"]);
+    // 端の言葉はバーの左端・右端にそろう（右の数値の欄にはかからない）
+    const box = await page.$eval("#threshold", (e) => { const r = e.getBoundingClientRect(), x = e.closest(".field").querySelector(".range-ends").getBoundingClientRect(); return { r: r.right, xr: x.right, l: r.left, xl: x.left }; });
+    assert.ok(Math.abs(box.l - box.xl) < 2 && Math.abs(box.r - box.xr) < 4, JSON.stringify(box));
+    await page.click("#langEn");
+    assert.deepEqual(await ends("#threshold"), ["Kicks in early", "Only big smiles"]);
+    assert.deepEqual(await ends("#smoothing"), ["Quicker", "Smoother"]);
+    assert.deepEqual(page.errors, []);
+  } finally { await ctx.close(); await mock.stop(); }
+});
+
 test("線画（assets/）がHTMLに埋め込まれ、元の画像と一致して表示される", async () => {
   const { build, BEGIN, END } = require("../tools/embed-assets");
   const html = fs.readFileSync(path.join(__dirname, "..", "brow-fix.html"), "utf8");

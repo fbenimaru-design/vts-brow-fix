@@ -167,6 +167,10 @@
   .slider-row { display: flex; align-items: center; gap: 8px; }
   .slider-row input[type=range] { flex: 1; min-width: 0; height: 28px; }
   .slider-row output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+  /* バーの両端の言葉。右の数値（14pxで3.2em）と間の分だけ右をあける */
+  .range-ends { display: flex; justify-content: space-between; gap: 8px; margin: -2px calc(3.2 * 14px + 8px) 0 2px; font-size: 11px; font-weight: 400; color: var(--ink); }
+  .range-ends span { min-width: 0; }
+  .range-ends span:last-child { text-align: right; }
   .meter { margin: 6px 0; }
   .meter .head { display: flex; justify-content: space-between; font-size: 12px; }
   .meter .val { font-variant-numeric: tabular-nums; }
@@ -275,6 +279,7 @@
             <input type="range" id="neutralR" min="0" max="1" step="0.001" value="0.5" disabled>
             <output id="neutralOutR">—</output>
           </div>
+          <div class="range-ends"><span id="neutralMinR">—</span><span id="neutralMaxR">—</span></div>
         </label>
         <button class="btn-small" id="btnNeutralResetR" disabled data-i18n="resetNeutral"></button>
         <div class="meter">
@@ -294,6 +299,7 @@
             <input type="range" id="neutralL" min="0" max="1" step="0.001" value="0.5" disabled>
             <output id="neutralOutL">—</output>
           </div>
+          <div class="range-ends"><span id="neutralMinL">—</span><span id="neutralMaxL">—</span></div>
         </label>
         <button class="btn-small" id="btnNeutralResetL" disabled data-i18n="resetNeutral"></button>
         <div class="meter">
@@ -317,6 +323,7 @@
           <input type="range" id="threshold" min="0" max="0.9" step="0.01" value="0.1">
           <output id="thresholdOut">10%</output>
         </div>
+        <div class="range-ends"><span data-i18n="thresholdLow"></span><span data-i18n="thresholdHigh"></span></div>
       </label>
       <label class="field">
         <span data-i18n="smoothing"></span>
@@ -324,6 +331,7 @@
           <input type="range" id="smoothing" min="0" max="0.95" step="0.01" value="0.3">
           <output id="smoothingOut">30%</output>
         </div>
+        <div class="range-ends"><span data-i18n="smoothingLow"></span><span data-i18n="smoothingHigh"></span></div>
       </label>
     </div>
     <label class="field port-row">
@@ -395,6 +403,7 @@ const I18N = {
     colScreenLeft: "画面の左の眉", colScreenRight: "画面の右の眉", neutral: "中立値",
     resetNeutral: "既定に戻す", resetNeutralTitle: "入力の初期値（{v}）に戻す",
     meterInput: "入力", meterOutput: "出力", threshold: "閾値", smoothing: "スムージング", port: "ポート",
+    thresholdLow: "すぐ効く", thresholdHigh: "大きく笑うと効く", smoothingLow: "反応が速い", smoothingHigh: "なめらか",
     errCannotConnect: "接続できません（{url}）。VTSの「APIを起動」とポート番号を確認してください。",
     errLost: "接続が切れました。自動でつなぎ直します。",
     infoApprove: "VTSのポップアップで「許可」を押してください。",
@@ -427,6 +436,7 @@ const I18N = {
     colScreenLeft: "Left brow on screen", colScreenRight: "Right brow on screen", neutral: "Neutral",
     resetNeutral: "Reset", resetNeutralTitle: "Back to the input's default ({v})",
     meterInput: "Input", meterOutput: "Output", threshold: "Threshold", smoothing: "Smoothing", port: "Port",
+    thresholdLow: "Kicks in early", thresholdHigh: "Only big smiles", smoothingLow: "Quicker", smoothingHigh: "Smoother",
     errCannotConnect: "Can't connect ({url}). Check that \"Start API\" is on in VTS and the port number matches.",
     errLost: "Connection lost. Reconnecting automatically.",
     infoApprove: "Click \"Allow\" in the VTS popup.",
@@ -619,6 +629,7 @@ const SIDES = ["L", "R"].map((k) => ({
   nameKey: "brow" + k + "Name", neutralKey: "neutral" + k,
   sel: $("selBrow" + k), slot: $("slot" + k), shape: $("browShape" + k),
   neutral: $("neutral" + k), neutralOut: $("neutralOut" + k), btnReset: $("btnNeutralReset" + k),
+  neutralMin: $("neutralMin" + k), neutralMax: $("neutralMax" + k),
   barBrow: $("barBrow" + k), valBrow: $("valBrow" + k), barOut: $("barOut" + k), valOut: $("valOut" + k),
   outRange: null, lastOut: null, prevV: null, motion: 0, moving: false,
 }));
@@ -932,11 +943,13 @@ function updateNeutralUI() {
     const r = browRange(side);
     if (!r) {
       side.neutral.disabled = true; side.btnReset.disabled = true; side.neutralOut.textContent = "—";
+      side.neutralMin.textContent = side.neutralMax.textContent = "—";
       paintRange(side.neutral);
       continue;
     }
     side.neutral.disabled = false;
     side.neutral.min = r.min; side.neutral.max = r.max; side.neutral.step = (r.max - r.min) / 200;
+    side.neutralMin.textContent = fmt(r.min); side.neutralMax.textContent = fmt(r.max);
     const v = neutralValue(side);
     side.neutral.value = v;
     side.neutralOut.textContent = fmt(v);
