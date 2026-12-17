@@ -103,8 +103,8 @@ npm run mock         # 手動確認用：ws://localhost:8001 にモックVTSを�
 | ファイル | 内容 |
 |---|---|
 | `brow-fix.html` | 本体（CSS/JS込み、外部依存なし） |
-| `assets/` | 顔の線画（眉なし）と左右の眉の画像 |
-| `tools/embed-assets.js` | `assets/` の画像を `brow-fix.html` に埋め込む |
+| `assets/` | 顔の線画（眉なし）と左右の眉の画像、プラグイン用アイコン（`icon.png`、128×128。VTSの許可ポップアップに出る） |
+| `tools/embed-assets.js` | `assets/` の画像（線画とアイコン）を `brow-fix.html` に埋め込む |
 | `tools/make-release.js` | 配布用zip（`release/komari-brow-fix.zip`）を作る |
 | `release/notes-v*.md` | Releaseのリリースノート（日本語・英語） |
 | `LICENSE` | 利用規約（日本語・英語） |

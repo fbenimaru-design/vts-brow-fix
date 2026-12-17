@@ -87,6 +87,14 @@ test("file://から接続・初回認証・一覧・左右のパラメータ作�
     assert.equal(tokReq.pluginName, auth.pluginName);
     assert.equal(tokReq.pluginDeveloper, auth.pluginDeveloper);
     for (const s of [tokReq.pluginName, tokReq.pluginDeveloper]) assert.ok(s.length >= 3 && s.length <= 32);
+    assert.equal(tokReq.pluginName, "Komari Brow Fix");
+    assert.equal(tokReq.pluginDeveloper, "べにまる海牛");
+    // アイコン：assets/icon.png（128×128のPNG）を data: を外した Base64 で送る
+    const icon = fs.readFileSync(path.join(__dirname, "..", "assets", "icon.png"));
+    assert.equal(tokReq.pluginIcon, icon.toString("base64"));
+    assert.deepEqual([icon.readUInt32BE(16), icon.readUInt32BE(20)], [128, 128]);
+    assert.equal(mock.lastIcon, tokReq.pluginIcon, "モックがアイコンを受け付けた");
+    assert.ok(!("pluginIcon" in auth), "2段階目には送らない");
     assert.ok(await page.evaluate(() => !!localStorage.getItem("vtsBrowFix.token")), "トークン保存");
 
     // プルダウンに出力パラメータが出ない（フィードバックループ防止）。旧名も作らない

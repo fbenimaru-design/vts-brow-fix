@@ -9,6 +9,7 @@ const ERR = {
   TokenRequestCurrentlyOngoing: 51,
   PluginNameInvalid: 52,
   PluginDeveloperInvalid: 53,
+  PluginIconInvalid: 54,
   ParameterNotFound: 300,
   CustomParamNameInvalid: 352,
   CustomParamValuesInvalid: 353,
@@ -30,6 +31,14 @@ const DEFAULT_PARAMS = [
   ["EyeOpenLeft", 0, 1, 1],
   ["EyeOpenRight", 0, 1, 1],
 ];
+
+/** Base64 の PNG なら幅と高さを返す（JPGは使わないので見ない） */
+function iconSize(b64) {
+  if (typeof b64 !== "string" || /^data:/.test(b64)) return null;
+  const buf = Buffer.from(b64, "base64");
+  if (buf.length < 24 || buf.readUInt32BE(0) !== 0x89504e47) return null;
+  return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+}
 
 class MockVTS {
   constructor(opts = {}) {
@@ -108,6 +117,12 @@ class MockVTS {
       case "AuthenticationTokenRequest": {
         if (!nameOk(d.pluginName)) return this._error(conn, req, ERR.PluginNameInvalid, "pluginName invalid");
         if (!nameOk(d.pluginDeveloper)) return this._error(conn, req, ERR.PluginDeveloperInvalid, "pluginDeveloper invalid");
+        // pluginIcon は任意。送るなら Base64 の PNG か JPG で、ちょうど 128×128
+        if (d.pluginIcon !== undefined) {
+          const size = iconSize(d.pluginIcon);
+          if (!size || size.w !== 128 || size.h !== 128) return this._error(conn, req, ERR.PluginIconInvalid, "pluginIcon invalid");
+          this.lastIcon = d.pluginIcon;
+        }
         this.tokenRequests++;
         conn.tokenPlugin = d.pluginName + "|" + d.pluginDeveloper;
         const respond = (approve) => {

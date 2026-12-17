@@ -21,7 +21,7 @@ function client(port) {
     ws.onerror = reject;
   });
 }
-const P = { pluginName: "Komari Brow Fix", pluginDeveloper: "vts-brow-fix" };
+const P = { pluginName: "Komari Brow Fix", pluginDeveloper: "べにまる海牛" };
 
 test("モック：認証2段階・一覧・作成・注入・エラー", async () => {
   const m = await new MockVTS({ port: 0 }).start();
