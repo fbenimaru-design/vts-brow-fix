@@ -44,7 +44,8 @@ const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   .lead { margin-top: 28px; font-size: 30px; font-weight: 700; line-height: 1.5; }
   .lead b { background: linear-gradient(transparent 62%, #feaac3 62%); }
   .foot { position: absolute; left: 80px; bottom: 44px; display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 700; color: #535452; }
-  .foot img { width: 52px; height: 52px; border-radius: 12px; }
+  /* アイコンは背景と色が近いので、淡い生成りの線で囲む */
+  .foot img { width: 52px; height: 52px; border-radius: 12px; box-shadow: 0 0 0 3px #fbf5e9; }
 </style></head><body><div id="c">
   <div class="face"><div class="art">${ART.map((f) => `<img src="${b64(f)}">`).join("")}<img class="komari" src="${b64(KOMARI)}" style="${komariStyle}"></div></div>
   <div class="text">
