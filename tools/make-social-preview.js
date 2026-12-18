@@ -18,12 +18,10 @@ const ART = ["face.webp", "brow-screen-right.webp"].map((f) => path.join(ROOT, "
 const KOMARI = path.join(ROOT, "assets", "komari.png");
 // もとの向かって左の眉が描かれている範囲（face.webp と同じ 1205×1525 の座標。brow-screen-left.webp の不透明な部分）
 const LEFT_BROW = { x: 140, y: 637, w: 335, h: 80 };
-const KOMARI_SIZE = { w: 260, h: 67 };
 const FACE_W = 1205, SHOW_W = 700; // 顔の絵の元の幅と、画像の中での幅
-const k = SHOW_W / FACE_W, kw = LEFT_BROW.w / KOMARI_SIZE.w;
-const komariBox = { w: KOMARI_SIZE.w * kw * k, h: KOMARI_SIZE.h * kw * k,
-  x: (LEFT_BROW.x + LEFT_BROW.w / 2) * k - (KOMARI_SIZE.w * kw * k) / 2,
-  y: (LEFT_BROW.y + LEFT_BROW.h / 2) * k - (KOMARI_SIZE.h * kw * k) / 2 };
+const k = SHOW_W / FACE_W;
+// komari.png は幅をもとの眉に合わせ（高さは縦横比のまま）、中心をもとの眉の中心に置く
+const komariStyle = `left:${(LEFT_BROW.x + LEFT_BROW.w / 2) * k}px;top:${(LEFT_BROW.y + LEFT_BROW.h / 2) * k}px;width:${LEFT_BROW.w * k}px;height:auto;transform:translate(-50%,-50%)`;
 const OUT = path.join(ROOT, "release", "social-preview.png");
 
 const b64 = (f) => `data:image/${path.extname(f) === ".webp" ? "webp" : "png"};base64,` + fs.readFileSync(f).toString("base64");
@@ -38,7 +36,6 @@ const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
           -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px); }
   .face .art { position: absolute; width: 700px; height: calc(700px * 1525 / 1205); left: 0px; top: -250px; }
   .face .art img { position: absolute; left: 0; top: 0; width: 100%; }
-  .face .art img.komari { width: auto; }
   /* 左：文字 */
   .text { position: absolute; left: 80px; top: 104px; width: 600px; display: flex; flex-direction: column; }
   .for { display: inline-block; align-self: flex-start; background: #4fc0b9; color: #fff; font-weight: 800; font-size: 24px; padding: 6px 18px; border-radius: 999px; letter-spacing: .04em; }
@@ -49,7 +46,7 @@ const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   .foot { position: absolute; left: 80px; bottom: 44px; display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 700; color: #535452; }
   .foot img { width: 52px; height: 52px; border-radius: 12px; }
 </style></head><body><div id="c">
-  <div class="face"><div class="art">${ART.map((f) => `<img src="${b64(f)}">`).join("")}<img class="komari" src="${b64(KOMARI)}" style="left:${komariBox.x}px;top:${komariBox.y}px;width:${komariBox.w}px;height:${komariBox.h}px"></div></div>
+  <div class="face"><div class="art">${ART.map((f) => `<img src="${b64(f)}">`).join("")}<img class="komari" src="${b64(KOMARI)}" style="${komariStyle}"></div></div>
   <div class="text">
     <span class="for">VTube Studio 用</span>
     <h1>困り眉ストッパー</h1>
