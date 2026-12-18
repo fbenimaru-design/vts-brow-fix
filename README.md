@@ -23,11 +23,11 @@ VTube Studioの設定（歯車アイコン）で「**APIを起動**」（Start A
 
 **2. 「接続」を押して、VTSの画面で許可する**
 
-`brow-fix.html` を開いて「**接続**」を押す（①）。「VTSで許可を待っています」と出たら（②）、**VTube Studioの画面に切り替えて**ポップアップの「許可」を押す。
+`brow-fix.html` を開いて「**接続**」を押す（①）。「VTSで許可を待っています」と出たら（②）、**VTube Studioの画面に切り替えて**ポップアップの「**許可する**」を押す（③）。
 
 > 許可のポップアップは**VTSの画面に出る**。ブラウザを見たままだと気づかないので注意。2回目からは自動でつながる。
 
-![「接続」ボタンと、許可を待っている表示](docs/images/step2-connect.png)
+![「接続」ボタン、許可を待っている表示、VTSの画面に出る許可のポップアップ](docs/images/step2-connect.png)
 
 **3. 眉と笑顔の入力が選ばれているか確かめる**
 
@@ -37,9 +37,9 @@ VTube Studioの設定（歯車アイコン）で「**APIを起動**」（Start A
 
 **4. VTSのモデル設定で、Brow Form（眉の変形）の入力を差し替える**
 
-「Brow Form Left」の IN を `KomariBrowFixL` に、「Brow Form Right」の IN を `KomariBrowFixR` に変える（①）。「Brow Height（眉の高さ）」の IN は**そのままでよい**（②）。
+「Brow Form Left」の IN を `KomariBrowFixL` に、「Brow Form Right」の IN を `KomariBrowFixR` に変える（①）。「Brow Height（眉の高さ）」の IN は**そのままでよい**。
 
-![VTSのモデル設定：Brow Form LeftのINがKomariBrowFixL、Brow Height RightのINはBrowRightYのまま](docs/images/step4-vts-brow-form.jpg)
+![VTSのモデル設定：Brow Form LeftのINをKomariBrowFixLにしたところ](docs/images/step4-vts-brow-form.jpg)
 
 **5. 笑いながら「強さ」を調整する**
 
@@ -130,8 +130,8 @@ npm run mock         # 手動確認用：ws://localhost:8001 にモックVTSを�
 
 ### 使い方の画像を作り直すとき
 
-1. VTSの録画（OBSの mp4）を `docs/images/src/` に置く。録画はリポジトリに入れない（`.gitignore` 済み）。
-2. `node tools/make-doc-images.js` を実行する。ツールの画面はモックVTSにつないで撮り、VTSの画面は録画から切り出す。番号と枠を描いて `docs/images/` に書き出す。
+1. VTSの録画（OBSの mp4）とスクリーンショット（png）を `docs/images/src/` に置く。録画はリポジトリに入れない（`.gitignore` 済み）。
+2. `node tools/make-doc-images.js` を実行する。ツールの画面はモックVTSにつないで撮り、VTSの画面は録画やスクリーンショットから切り出す。番号と枠を描いて `docs/images/` に書き出す。
 3. 切り出す録画のファイル名・秒数・範囲と、枠の位置は `tools/make-doc-images.js` に書いてある。録画を撮り直したら合わせて直す。
 
 ## 構成
@@ -187,11 +187,11 @@ In VTube Studio settings (gear icon), turn on **Start API** (allows plugins). Th
 
 **2. Press Connect, then allow it in VTS**
 
-Open `brow-fix.html` and press **Connect** (1). When it says it is waiting for approval in VTS (2), **switch to the VTube Studio window** and click **Allow** in the popup.
+Open `brow-fix.html` and press **Connect** (1). When it says it is waiting for approval in VTS (2), **switch to the VTube Studio window** and click **Allow** in the popup (3).
 
 > The approval popup appears **in VTS, not in the browser**. If you keep looking at the browser, you will miss it. From the second time on, it connects automatically.
 
-![The Connect button and the waiting-for-approval message](docs/images/step2-connect.png)
+![The Connect button, the waiting-for-approval message, and the approval popup in VTS](docs/images/step2-connect.png)
 
 **3. Check the brow and smile inputs**
 
@@ -201,9 +201,9 @@ If `Brows` is chosen in the brow boxes (1) and `MouthSmile` in the smile box (2)
 
 **4. In the VTS model settings, replace the input of Brow Form**
 
-Change the IN of "Brow Form Left" to `KomariBrowFixL`, and the IN of "Brow Form Right" to `KomariBrowFixR` (1). **Leave the IN of "Brow Height" as it is** (2).
+Change the IN of "Brow Form Left" to `KomariBrowFixL`, and the IN of "Brow Form Right" to `KomariBrowFixR` (1). **Leave the IN of "Brow Height" as it is**.
 
-![VTS model settings: the IN of Brow Form Left is KomariBrowFixL, and the IN of Brow Height Right stays BrowRightY](docs/images/step4-vts-brow-form.jpg)
+![VTS model settings: the IN of Brow Form Left set to KomariBrowFixL](docs/images/step4-vts-brow-form.jpg)
 
 **5. Adjust Strength while smiling**
 

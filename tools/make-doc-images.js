@@ -116,7 +116,7 @@ const grow = ([x, y, w, h], d) => [x - d, y - d, w + d * 2, h + d * 2];
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ channel: "chrome" });
   try {
-    // ---- 2. 接続：「接続」ボタン → 許可待ちの表示 ----
+    // ---- 2. 接続：「接続」ボタン → 許可待ちの表示 → VTSのポップアップで「許可する」 ----
     {
       const mock = await new MockVTS({ port: 0, tokenMode: "manual" }).start();
       const s = await shootTool(browser, mock, { clip: "#cardConnect", ids: ["#btnConnect"] }, tmp, "idle");
@@ -130,10 +130,24 @@ const grow = ([x, y, w, h], d) => [x - d, y - d, w + d * 2, h + d * 2];
       // 2枚を縦に並べて1枚にする
       const page = await browser.newPage({ deviceScaleFactor: 1 });
       const a = fs.readFileSync(idle.file).toString("base64"), b = fs.readFileSync(wait.file).toString("base64");
-      await page.setContent(`<body style="margin:0;background:#f7c4cb"><div id="c" style="display:inline-flex;flex-direction:column;gap:0">
-        <img id="a" src="data:image/png;base64,${a}"><img id="b" src="data:image/png;base64,${b}"></div></body>`);
-      await page.waitForFunction(() => [...document.images].every((i) => i.complete));
-      const offB = await page.$eval("#b", (e) => e.offsetTop);
+      // 3枚目：VTSの画面に出る許可のポップアップ（スクリーンショットから切り抜き、ツールの画像と同じ幅に縮める）
+      const pop = path.join(tmp, "popup.png");
+      const PC = [565, 196, 854, 688]; // 元のスクリーンショットの座標 x,y,w,h
+      execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(SRC, "VTube Studio 2026_12_17 15_34_54.png"),
+        "-vf", `crop=${PC[2]}:${PC[3]}:${PC[0]}:${PC[1]}`, pop]);
+      const c64 = fs.readFileSync(pop).toString("base64");
+      await page.setContent(`<body style="margin:0;background:#fff"><div id="c" style="display:inline-flex;flex-direction:column;gap:0">
+        <img id="a" src="data:image/png;base64,${a}"><img id="b" src="data:image/png;base64,${b}">
+        <div style="height:16px"></div><img id="p" src="data:image/png;base64,${c64}"></div></body>`);
+      await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
+      const pw = await page.$eval("#a", (e) => e.naturalWidth);
+      await page.$eval("#p", (e, w) => { e.style.width = w + "px"; }, pw);
+      // 位置は3枚とも読み込んで並べ終えてから測る
+      const top = (id) => page.$eval(id, (e) => e.getBoundingClientRect().top - document.querySelector("#c").getBoundingClientRect().top);
+      const offB = await top("#b"), offP = await top("#p");
+      const hB = await page.$eval("#b", (e) => e.getBoundingClientRect().height);
+      const ps = pw / PC[2];
+      const P = (x, y, w, h) => [(x - PC[0]) * ps, (y - PC[1]) * ps + offP, w * ps, h * ps];
       const both = path.join(tmp, "step2.png");
       await page.locator("#c").screenshot({ path: both });
       await page.close();
@@ -142,7 +156,9 @@ const grow = ([x, y, w, h], d) => [x - d, y - d, w + d * 2, h + d * 2];
       await annotate(browser, both, [
         { n: 1, box: grow([bx, by, bw, bh], 6), badge: [bx + bw + 60, by + bh / 2] },
         // 状態の表示と、その下のお知らせをまとめて囲む
-        { n: 2, box: grow([Math.min(st[0], msg[0]), st[1] + offB, msg[0] + msg[2] - Math.min(st[0], msg[0]), msg[1] + msg[3] - st[1]], 6), badge: [msg[0] + msg[2] - 30, st[1] + offB - 6] },
+        { n: 2, box: grow([Math.min(st[0], msg[0]), st[1] + offB, msg[0] + msg[2] - Math.min(st[0], msg[0]), Math.min(msg[1] + msg[3], hB - 12) - st[1]], 6), badge: [msg[0] + msg[2] - 30, st[1] + offB - 6] },
+        // VTSのポップアップの「許可する」
+        { n: 3, box: grow(P(1133, 822, 266, 40), 5), badge: [P(1133, 822, 266, 40)[0] - 50, P(1133, 822, 266, 40)[1] + 20 * ps] },
       ], "step2-connect.png");
     }
 
@@ -165,14 +181,13 @@ const grow = ([x, y, w, h], d) => [x - d, y - d, w + d * 2, h + d * 2];
     }
 
     // ---- 4. VTSのモデル設定：Brow Form の入力を KomariBrowFixL／R に ----
-    // 録画 15-51-50：Brow Form Left の IN が KomariBrowFixL、Brow Height Right の IN は BrowRightY のまま
+    // 録画 15-51-50：Brow Form Left の IN が KomariBrowFixL。下の Brow Height Right は関係ないので写さない
     {
-      const crop = [1000, 85, 920, 900];
+      const crop = [1000, 85, 920, 640];
       const f = frame("2026-12-17 15-51-50.mp4", 2.0, crop, tmp);
       const o = (x, y, w, h) => [x - crop[0], y - crop[1], w, h];
       await annotate(browser, f, [
         { n: 1, box: o(1488, 158, 425, 82), badge: [1400 - crop[0], 199 - crop[1]] },
-        { n: 2, box: o(1488, 795, 425, 82), color: PINK, badge: [1400 - crop[0], 836 - crop[1]] },
       ], "step4-vts-brow-form.jpg", { scale: 0.8 });
     }
 
