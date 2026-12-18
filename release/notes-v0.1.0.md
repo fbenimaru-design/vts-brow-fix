@@ -4,7 +4,7 @@
 
 ### ダウンロード
 
-下の **komari-brow-fix.zip** をダウンロードして展開し、中の `brow-fix.html` をChromeかEdgeで開いてください。インストールは不要です。使い方は [README](https://github.com/fbenimaru-design/vts-brow-fix#readme) にあります。
+下の **komari-brow-fix.zip** をダウンロードして展開し、中の `brow-fix.html` をChromeかEdgeで開いてください。インストールは不要です。使い方は [README](https://github.com/fbenimaru-design/vts-brow-fix#readme) にあります。画像入りの使い方（`manual-ja.pdf`）も zip に入っています。
 
 ### この版でできること
 
@@ -32,7 +32,7 @@ A tool for VTube Studio, for models whose brows turn into a worried look when th
 
 ### Download
 
-Download **komari-brow-fix.zip** below, unzip it, and open `brow-fix.html` in Chrome or Edge. No installation is needed. See the [README](https://github.com/fbenimaru-design/vts-brow-fix#english) for how to use it.
+Download **komari-brow-fix.zip** below, unzip it, and open `brow-fix.html` in Chrome or Edge. No installation is needed. See the [README](https://github.com/fbenimaru-design/vts-brow-fix#english) for how to use it. An illustrated guide (`manual-en.pdf`) is also in the zip.
 
 ### What this version does
 
