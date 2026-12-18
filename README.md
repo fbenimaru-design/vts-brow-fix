@@ -37,7 +37,7 @@ VTube Studioの設定（歯車アイコン）で「**APIを起動**」（Start A
 
 **4. VTSのモデル設定で、Brow Form（眉の変形）の入力を差し替える**
 
-「Brow Form Left」の IN を `KomariBrowFixL` に、「Brow Form Right」の IN を `KomariBrowFixR` に変える（①）。「Brow Height（眉の高さ）」の IN は**そのままでよい**。
+「Brow Form Left」の IN を `KomariBrowFixL` に、「Brow Form Right」の IN を `KomariBrowFixR` に変える（①）。
 
 ![VTSのモデル設定：Brow Form LeftのINをKomariBrowFixLにしたところ](docs/images/step4-vts-brow-form.jpg)
 
@@ -201,7 +201,7 @@ If `Brows` is chosen in the brow boxes (1) and `MouthSmile` in the smile box (2)
 
 **4. In the VTS model settings, replace the input of Brow Form**
 
-Change the IN of "Brow Form Left" to `KomariBrowFixL`, and the IN of "Brow Form Right" to `KomariBrowFixR` (1). **Leave the IN of "Brow Height" as it is**.
+Change the IN of "Brow Form Left" to `KomariBrowFixL`, and the IN of "Brow Form Right" to `KomariBrowFixR` (1).
 
 ![VTS model settings: the IN of Brow Form Left set to KomariBrowFixL](docs/images/step4-vts-brow-form.jpg)
 
