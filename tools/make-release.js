@@ -10,7 +10,9 @@ const ROOT = path.join(__dirname, "..");
 const ZIP_NAME = "komari-brow-fix.zip";
 const ZIP_PATH = path.join(ROOT, "release", ZIP_NAME);
 const FOLDER = "komari-brow-fix/";            // 展開したときのフォルダ名
-const FILES = ["brow-fix.html", "README.md", "LICENSE"];
+const FILES = ["brow-fix.html", "README.md", "LICENSE", "docs/manual-ja.pdf", "docs/manual-en.pdf"];
+// zipの中での名前（フォルダの直下に置く）
+const nameInZip = (f) => path.basename(f);
 
 // 中身が同じなら毎回同じバイト列になるよう、日時は固定する（2026-01-01 00:00）
 const DOS_TIME = 0, DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
@@ -63,7 +65,7 @@ function zip(entries) {
 }
 
 function build() {
-  return zip(FILES.map((f) => ({ name: FOLDER + f, data: fs.readFileSync(path.join(ROOT, f)) })));
+  return zip(FILES.map((f) => ({ name: FOLDER + nameInZip(f), data: fs.readFileSync(path.join(ROOT, f)) })));
 }
 
 /** zipの中身を読む（テスト用）。deflateと無圧縮だけに対応 */
@@ -87,11 +89,11 @@ function unzip(buf) {
   return out;
 }
 
-module.exports = { build, unzip, ZIP_NAME, ZIP_PATH, FOLDER, FILES };
+module.exports = { build, unzip, ZIP_NAME, ZIP_PATH, FOLDER, FILES, nameInZip };
 
 if (require.main === module) {
   const buf = build();
   fs.mkdirSync(path.dirname(ZIP_PATH), { recursive: true });
   fs.writeFileSync(ZIP_PATH, buf);
-  console.log(`${path.relative(ROOT, ZIP_PATH)}  ${(buf.length / 1024).toFixed(1)} KB  (${FILES.map((f) => FOLDER + f).join(", ")})`);
+  console.log(`${path.relative(ROOT, ZIP_PATH)}  ${(buf.length / 1024).toFixed(1)} KB  (${FILES.map((f) => FOLDER + nameInZip(f)).join(", ")})`);
 }

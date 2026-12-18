@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { build, unzip, ZIP_NAME, FOLDER, FILES } = require("../tools/make-release");
+const { build, unzip, ZIP_NAME, FOLDER, FILES, nameInZip } = require("../tools/make-release");
 
 const ROOT = path.join(__dirname, "..");
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
@@ -31,12 +31,12 @@ test("README：公式の配布元・Discord・利用規約・ダウンロード�
   for (const s of ["The only official sources are GitHub (" + REPO + ") and Discord (" + DISCORD + "), and it is free. If you see it being sold, that copy is unofficial.", "### Terms of use", "### Report a problem", "clips", "No credit is required", "Komari Brow Stopper by Benimaru Umiushi", "These terms may change without notice", dl, "© Benimaru Umiushi"]) assert.ok(en.includes(s), "English: " + s);
 });
 
-test("配布用zip：バージョンなしの名前で、最新の brow-fix.html・README・LICENSE が入る", () => {
+test("配布用zip：バージョンなしの名前で、最新の brow-fix.html・README・LICENSE・使い方のPDFが入る", () => {
   assert.equal(ZIP_NAME, "komari-brow-fix.zip");
   assert.ok(!/\d/.test(ZIP_NAME), "ファイル名にバージョン番号を入れない");
   const files = unzip(build());
-  assert.deepEqual(Object.keys(files), FILES.map((f) => FOLDER + f));
-  for (const f of FILES) assert.ok(files[FOLDER + f].equals(fs.readFileSync(path.join(ROOT, f))), f + " が最新");
+  assert.deepEqual(Object.keys(files), ["brow-fix.html", "README.md", "LICENSE", "manual-ja.pdf", "manual-en.pdf"].map((f) => FOLDER + f));
+  for (const f of FILES) assert.ok(files[FOLDER + nameInZip(f)].equals(fs.readFileSync(path.join(ROOT, f))), f + " が最新");
   assert.ok(build().equals(build()), "同じ中身なら同じzipになる");
   // release/ のzipを作ってあれば、それも最新であること
   const zp = path.join(ROOT, "release", ZIP_NAME);

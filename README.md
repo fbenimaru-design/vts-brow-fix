@@ -12,6 +12,7 @@
 
 - 最新版：[komari-brow-fix.zip](https://github.com/fbenimaru-design/vts-brow-fix/releases/latest/download/komari-brow-fix.zip)（[リリース一覧](https://github.com/fbenimaru-design/vts-brow-fix/releases)）
 - zipを展開し、中の `brow-fix.html` を開く。更新するときは、新しい `brow-fix.html` で上書きする（設定と許可はブラウザに残る）。
+- zipの中の `manual-ja.pdf` は、画像入りの使い方（このREADMEと同じ内容）。
 
 ## 使い方
 
@@ -168,7 +169,7 @@ npm run mock         # 手動確認用：ws://localhost:8001 にモックVTSを�
 ### 配布用zipを作るとき
 
 1. `package.json` の `version` を上げる。
-2. `npm run release` を実行する。`release/komari-brow-fix.zip`（`brow-fix.html`・`README.md`・`LICENSE`）ができる。
+2. `npm run release` を実行する。`release/komari-brow-fix.zip`（`brow-fix.html`・`README.md`・`LICENSE`・`manual-ja.pdf`・`manual-en.pdf`）ができる。PDFは先に `node tools/make-manual-pdf.js` で作り直しておく。
 3. zipのファイル名にバージョン番号は入れない。GitHubのReleaseに毎回同じ名前で添付すると、`releases/latest/download/komari-brow-fix.zip` がいつも最新版を指す。
 
 ### 顔の線画を差し替えるとき
@@ -231,6 +232,7 @@ Komari Brow Stopper is a small tool for VTube Studio. When you smile, many model
 
 - Latest version: [komari-brow-fix.zip](https://github.com/fbenimaru-design/vts-brow-fix/releases/latest/download/komari-brow-fix.zip) ([all releases](https://github.com/fbenimaru-design/vts-brow-fix/releases))
 - Unzip it and open `brow-fix.html`. To update, overwrite it with the new `brow-fix.html` (your settings and the VTS approval stay in the browser).
+- `manual-en.pdf` in the zip is an illustrated guide with the same content as this README.
 
 ### How to use
 
