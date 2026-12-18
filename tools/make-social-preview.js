@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+"use strict";
+/**
+ * GitHub の Social preview（SNSで共有したときの画像・OGP）を作る。1280×640。
+ * 出力：release/social-preview.png（リポジトリには入れない）
+ * 絵：assets/preview_sukashi.png（透かし入り。リポジトリには入れない元の絵）
+ * 使い方：node tools/make-social-preview.js（Playwright の Chrome が必要）
+ * できた画像は GitHub の Settings → General → Social preview に上げる。
+ */
+const path = require("node:path");
+const fs = require("node:fs");
+const { chromium } = require("playwright");
+
+const ROOT = path.join(__dirname, "..");
+const ART = path.join(ROOT, "assets", "preview_sukashi.png");
+const OUT = path.join(ROOT, "release", "social-preview.png");
+
+const b64 = (f) => "data:image/png;base64," + fs.readFileSync(f).toString("base64");
+
+const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+  body { margin: 0; }
+  #c { position: relative; width: 1280px; height: 640px; overflow: hidden;
+       background: linear-gradient(180deg, #fdeedd 0%, #f9d3d3 100%);
+       font-family: "Hiragino Sans", "Yu Gothic UI", "Segoe UI", sans-serif; color: #22373c; }
+  /* 右：顔（眉から口まで）。左端はぼかして背景になじませる */
+  .face { position: absolute; right: 0; top: 0; width: 640px; height: 640px; overflow: hidden;
+          -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 90px); }
+  .face img { position: absolute; width: 700px; left: 0px; top: -250px; }
+  /* 左：文字 */
+  .text { position: absolute; left: 80px; top: 104px; width: 600px; display: flex; flex-direction: column; }
+  .for { display: inline-block; align-self: flex-start; background: #4fc0b9; color: #fff; font-weight: 800; font-size: 24px; padding: 6px 18px; border-radius: 999px; letter-spacing: .04em; }
+  h1 { margin: 22px 0 6px; font-size: 70px; white-space: nowrap; font-weight: 900; letter-spacing: .02em; line-height: 1.1; }
+  .en { font-size: 34px; font-weight: 700; color: #2e8fa6; letter-spacing: .02em; }
+  .lead { margin-top: 28px; font-size: 30px; font-weight: 700; line-height: 1.5; }
+  .lead b { background: linear-gradient(transparent 62%, #feaac3 62%); }
+  .foot { position: absolute; left: 80px; bottom: 44px; display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 700; color: #535452; }
+  .foot img { width: 52px; height: 52px; border-radius: 12px; }
+</style></head><body><div id="c">
+  <div class="face"><img src="${b64(ART)}"></div>
+  <div class="text">
+    <span class="for">VTube Studio 用</span>
+    <h1>困り眉ストッパー</h1>
+    <div class="en">Komari Brow Stopper</div>
+    <div class="lead">笑ったときの<b>困り眉</b>を止める<br>無料のツール</div>
+  </div>
+  <div class="foot"><img src="${b64(path.join(ROOT, "assets", "icon.png"))}">べにまる海牛 / Benimaru Umiushi</div>
+</div></body></html>`;
+
+(async () => {
+  const browser = await chromium.launch({ channel: "chrome" });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 640 }, deviceScaleFactor: 1 });
+    await page.setContent(html);
+    await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
+    fs.mkdirSync(path.dirname(OUT), { recursive: true });
+    await page.locator("#c").screenshot({ path: OUT });
+    const kb = fs.statSync(OUT).size / 1024;
+    console.log(path.relative(ROOT, OUT) + "  1280×640  " + kb.toFixed(0) + " KB" + (kb >= 1024 ? "  ※1MBを超えている（GitHubの上限）" : ""));
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => { console.error(e); process.exit(1); });

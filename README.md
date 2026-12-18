@@ -199,6 +199,7 @@ npm run mock         # 手動確認用：ws://localhost:8001 にモックVTSを�
 | `tools/make-release.js` | 配布用zip（`release/komari-brow-fix.zip`）を作る |
 | `tools/make-doc-images.js` | 使い方の画像（`docs/images/`）を作る |
 | `tools/make-manual-pdf.js` | 画像入りの使い方のPDF（`docs/manual-ja.pdf`・`docs/manual-en.pdf`）を作る |
+| `tools/make-social-preview.js` | GitHub の Social preview（SNSで共有したときの画像、1280×640）を `release/social-preview.png` に作る。元の絵 `assets/preview_sukashi.png` と出力はリポジトリに入れない |
 | `docs/images/` | 使い方の画像（手順ごとに1枚） |
 | `release/notes-v*.md` | Releaseのリリースノート（日本語・英語） |
 | `LICENSE` | 利用規約（日本語・英語） |
