@@ -3,7 +3,7 @@
 /**
  * GitHub の Social preview（SNSで共有したときの画像・OGP）を作る。1280×640。
  * 出力：release/social-preview.png（リポジトリには入れない）
- * 絵：assets/preview_sukashi.png（透かし入り。リポジトリには入れない元の絵）
+ * 絵：assets/face.webp（透かし入りの顔）に、眉（assets/brow-screen-left.webp・brow-screen-right.webp）を重ねる。ツールの画面と同じ重ね方
  * 使い方：node tools/make-social-preview.js（Playwright の Chrome が必要）
  * できた画像は GitHub の Settings → General → Social preview に上げる。
  */
@@ -12,10 +12,10 @@ const fs = require("node:fs");
 const { chromium } = require("playwright");
 
 const ROOT = path.join(__dirname, "..");
-const ART = path.join(ROOT, "assets", "preview_sukashi.png");
+const ART = ["face.webp", "brow-screen-left.webp", "brow-screen-right.webp"].map((f) => path.join(ROOT, "assets", f));
 const OUT = path.join(ROOT, "release", "social-preview.png");
 
-const b64 = (f) => "data:image/png;base64," + fs.readFileSync(f).toString("base64");
+const b64 = (f) => `data:image/${path.extname(f) === ".webp" ? "webp" : "png"};base64,` + fs.readFileSync(f).toString("base64");
 
 const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   body { margin: 0; }
@@ -36,11 +36,11 @@ const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
   .foot { position: absolute; left: 80px; bottom: 44px; display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 700; color: #535452; }
   .foot img { width: 52px; height: 52px; border-radius: 12px; }
 </style></head><body><div id="c">
-  <div class="face"><img src="${b64(ART)}"></div>
+  <div class="face">${ART.map((f) => `<img src="${b64(f)}">`).join("")}</div>
   <div class="text">
     <span class="for">VTube Studio 用</span>
     <h1>困り眉ストッパー</h1>
-    <div class="en">Komari Brow Stopper</div>
+    <div class="en">Komari Brow Fix</div>
     <div class="lead">笑ったときの<b>困り眉</b>を止める<br>無料のツール</div>
   </div>
   <div class="foot"><img src="${b64(path.join(ROOT, "assets", "icon.png"))}">べにまる海牛 / Benimaru Umiushi</div>
