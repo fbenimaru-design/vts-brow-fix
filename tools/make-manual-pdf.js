@@ -52,11 +52,13 @@ const CSS = `
   h2 { font-size: 14pt; margin: 22px 0 8px; padding: 3px 10px; border-left: 6px solid #4fc0b9; background: #eefaf9; break-after: avoid; }
   h3 { font-size: 12pt; margin: 16px 0 6px; break-after: avoid; }
   p, li { orphans: 2; widows: 2; }
-  /* 手順の見出し（太字だけの段落）は次の文と離さない */
-  p:has(> strong:only-child) { margin: 18px 0 4px; font-size: 11.5pt; break-after: avoid; }
   img { display: block; max-width: 100%; max-height: 400px; margin: 8px auto 4px; border: 1px solid #eadde0; border-radius: 6px; break-inside: avoid; }
   li img { max-height: 420px; }
-  .step, li:has(img) { break-inside: avoid; }
+  .step { break-inside: avoid; }
+  .is-step { border: 1px solid #f3d6de; border-radius: 10px; padding: 4px 16px 10px; margin: 14px 0; }
+  .is-step h3 { font-size: 13pt; display: flex; align-items: center; gap: 10px; }
+  .badge { background: #feaac3; color: #3d2a30; font-size: 10pt; font-weight: 800; padding: 2px 10px; border-radius: 999px; letter-spacing: .04em; }
+  ol { padding-left: 1.6em; } ol li { margin: 2px 0; }
   img[src*="step2-"] { max-height: 600px; }
   img[src*="step5-"] { max-height: 470px; }
   /* 「使い方」からは新しいページ */
@@ -64,6 +66,8 @@ const CSS = `
   blockquote { margin: 8px 0; padding: 6px 12px; background: #fff4f7; border-left: 4px solid #feaac3; color: #3d2a30; }
   blockquote p { margin: 0; }
   code { font-family: Consolas, Menlo, monospace; background: #f4eef0; padding: 0 4px; border-radius: 3px; font-size: 92%; }
+  pre { background: #f4eef0; padding: 8px 12px; border-radius: 6px; margin: 6px 0; white-space: pre-wrap; }
+  pre code { background: none; padding: 0; font-size: 9.5pt; }
   table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9.5pt; }
   th, td { border: 1px solid #e0d3d7; padding: 4px 8px; vertical-align: top; text-align: left; }
   th { background: #fbeef2; }
@@ -86,13 +90,15 @@ const CSS = `
       await page.goto(pathToFileURL(tmp).href, { waitUntil: "load" });
       await page.evaluate(() => {
         for (const h of document.querySelectorAll("h2")) if (/^(使い方|How to use)$/.test(h.textContent.trim())) h.classList.add("howto");
-        // 手順（太字だけの段落）から次の手順・見出しの前までを1つにまとめ、ページをまたがないようにする
-        const isStep = (e) => e.tagName === "P" && e.children.length === 1 && e.firstElementChild.tagName === "STRONG" && e.textContent.trim() === e.firstElementChild.textContent.trim();
-        for (const p of [...document.querySelectorAll("p")].filter(isStep)) {
+        // 小見出し（STEP など）から次の見出しの前までを1つにまとめ、ページをまたがないようにする
+        const level = (e) => { const h = e.matches("h1,h2,h3,h4") ? e : e.querySelector?.(":scope > h1, :scope > h2, :scope > h3, :scope > h4"); return h ? Number(h.tagName[1]) : 0; };
+        for (const start of [...document.body.children].filter((e) => level(e) === 3)) {
           const box = document.createElement("div"); box.className = "step";
-          p.before(box);
-          let n = p;
-          while (n && !(n !== p && (isStep(n) || /^H[1-6]$/.test(n.tagName) || n.classList?.contains("markdown-heading")))) { const next = n.nextElementSibling; box.append(n); n = next; }
+          const h = start.matches("h3") ? start : start.querySelector("h3");
+          if (/^STEP/.test(h.textContent.trim())) { box.classList.add("is-step"); h.innerHTML = h.innerHTML.replace(/^(STEP\s*\d+)\s*/, '<span class="badge">$1</span>'); }
+          start.before(box);
+          let n = start;
+          while (n && (n === start || level(n) === 0)) { const next = n.nextElementSibling; box.append(n); n = next; }
         }
         return Promise.all([...document.images].map((i) => i.decode()));
       });

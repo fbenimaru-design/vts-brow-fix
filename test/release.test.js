@@ -23,12 +23,12 @@ test("README：公式の配布元・Discord・利用規約・ダウンロード�
   const at = readme.indexOf("\n## English");
   const [ja, en] = [readme.slice(0, at), readme.slice(at)];
   const dl = REPO + "/releases/latest/download/" + ZIP_NAME;
-  for (const s of ["公式の配布は GitHub（<" + REPO + ">）と Discord（<" + DISCORD + ">）のみ、無料です。有料で売られている場合は非公式です。", "## 利用規約", "## 不具合の報告・質問", "切り抜き動画", "クレジット表記は不要", "規約は予告なく変わることがあります", dl, "© べにまる海牛"]) assert.ok(ja.includes(s), "日本語: " + s);
+  for (const s of ["公式の配布は GitHub（<" + REPO + ">）と Discord（<" + DISCORD + ">）のみ、無料です。有料で売られている場合は非公式です。", "## 利用規約", "## 不具合の報告・質問", "切り抜き動画", "クレジット表記は不要", "困り眉ストッパー（べにまる海牛）", "規約は予告なく変わることがあります", dl, "© べにまる海牛"]) assert.ok(ja.includes(s), "日本語: " + s);
   // 全角の文字が続く素のURLは、GitHub でリンク先に日本語まで入ってしまうので <...> で囲む
   for (const [name, text] of [["README", readme], ["リリースノート", read("release/notes-v0.1.0.md")]]) {
     assert.doesNotMatch(text, /(?<![<(\[])https?:\/\/[A-Za-z0-9./_-]+(?=[^\x00-\x7F])/, name + "：全角の直前で終わる素のURL");
   }
-  for (const s of ["The only official sources are GitHub (" + REPO + ") and Discord (" + DISCORD + "), and it is free. If you see it being sold, that copy is unofficial.", "### Terms of use", "### Report a problem", "clips", "No credit is required", "These terms may change without notice", dl, "© Benimaru Umiushi"]) assert.ok(en.includes(s), "English: " + s);
+  for (const s of ["The only official sources are GitHub (" + REPO + ") and Discord (" + DISCORD + "), and it is free. If you see it being sold, that copy is unofficial.", "### Terms of use", "### Report a problem", "clips", "No credit is required", "Komari Brow Stopper by Benimaru Umiushi", "These terms may change without notice", dl, "© Benimaru Umiushi"]) assert.ok(en.includes(s), "English: " + s);
 });
 
 test("配布用zip：バージョンなしの名前で、最新の brow-fix.html・README・LICENSE が入る", () => {
@@ -66,18 +66,16 @@ test("README：使い方の手順ごとの画像（日本語・英語とも）�
   }
   for (const f of IMGS) assert.ok(fs.statSync(path.join(ROOT, "docs", "images", f)).size > 10000, f);
   // 手順の要点
-  for (const s of ["APIの起動（プラグインを許可）", "これらのサイトを常にアクティブな状態に保つ", "VTube Studioの画面に切り替えて", "VTSの画面に出る", "`Brows`", "`MouthSmile`", "Brow Form Left", "Brow Form Right", "強さ"]) assert.ok(ja.includes(s), "日本語: " + s);
-  for (const s of ["Start API", "switch to the VTube Studio window", "in VTS, not in the browser", "Brow Form Left", "Brow Form Right", "Strength"]) assert.ok(en.includes(s), "English: " + s);
+  for (const s of ["APIの起動（プラグインを許可）", "これらのサイトを常にアクティブな状態に保つ", "STEP 1", "STEP 5", "VTSの画面に切り替える", "許可の画面はVTSに出ます", "`Brows`", "`MouthSmile`", "Brow Form Left", "Brow Form Right", "強さ"]) assert.ok(ja.includes(s), "日本語: " + s);
+  for (const s of ["Start API", "STEP 1", "STEP 5", "Switch to the VTS window", "in VTS, not in the browser", "Brow Form Left", "Brow Form Right", "Strength"]) assert.ok(en.includes(s), "English: " + s);
   assert.match(read(".gitignore"), /^docs\/images\/src\/$/m, "録画はリポジトリに入れない");
 });
 
-test("使い方のPDF（日本語・英語）がリポジトリにあり、READMEから案内している", () => {
-  const readme = read("README.md");
+test("使い方のPDF（日本語・英語）がリポジトリにある", () => {
   for (const lang of ["ja", "en"]) {
     const f = path.join(ROOT, "docs", `manual-${lang}.pdf`);
     const buf = fs.readFileSync(f);
     assert.equal(buf.subarray(0, 5).toString(), "%PDF-", f);
     assert.ok(buf.length > 200000, f + " は画像入りのはず");
-    assert.ok(readme.includes(`(docs/manual-${lang}.pdf)`), "README から " + lang + " のPDFへのリンク");
   }
 });

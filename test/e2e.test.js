@@ -537,7 +537,7 @@ test("使い方はREADMEへ：画面には「使い方」ボタンだけ、READM
     // 日本語の後ろに英語の節（使い方・スリープ対策・免責）
     const en = readme.slice(readme.indexOf("\n## English"));
     assert.ok(readme.indexOf("\n## English") > readme.indexOf("## 使い方"), "英語は日本語の後ろ");
-    for (const s of ["### How to use", "Start API", "KomariBrowFixL", "KomariBrowFixR", "You can minimize the browser", "do not close this tab",
+    for (const s of ["### How to use", "Start API", "KomariBrowFixL", "KomariBrowFixR", "You can minimize the browser", "Do not close this tab",
       "Never put these sites to sleep", "Always keep these sites active", "### Disclaimer"]) assert.ok(en.includes(s), "README(en): " + s);
     assert.ok(readme.includes("## 免責"), "README: 免責");
   } finally { await ctx.close(); }

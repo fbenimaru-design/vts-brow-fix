@@ -20,7 +20,9 @@ Japanese text prevails.
    本ツールを使った配信の録画・アーカイブ・切り抜き動画も、配信と同じく自由に
    公開できます。収益化していてもかまいません。
    クレジット表記（作者名や本ツールの名前の記載）は不要です。書いてもらえると
-   うれしいです。
+   うれしいです。書くときは、配信の概要欄などに次のように書いてください。
+     困り眉ストッパー（べにまる海牛）
+     https://github.com/fbenimaru-design/vts-brow-fix
 
 2. 改変
    自分で使う範囲であれば、本ツールを改変してかまいません。
@@ -58,7 +60,10 @@ English
    You may also freely publish recordings, archives, and clips of streams that
    use the Tool, just like the streams themselves, including monetized ones.
    No credit (the author's name or the Tool's name) is required, but it is
-   appreciated.
+   appreciated. If you credit it, write this in your stream description, for
+   example:
+     Komari Brow Stopper by Benimaru Umiushi
+     https://github.com/fbenimaru-design/vts-brow-fix
 
 2. Modification
    You may modify the Tool for your own use.
