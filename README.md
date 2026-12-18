@@ -222,7 +222,7 @@ outR = lerp(右眉, 右の中立値, w)             … 右眉の範囲にクラ
 
 ## English
 
-Komari Brow Stopper is a small tool for VTube Studio. When you smile, many models raise their brows into a worried look. This tool pulls both brows back toward a neutral position according to how much you smile, and sends the result to VTS as the custom parameters `KomariBrowFixL` and `KomariBrowFixR`.
+Komari Brow Fix is a small tool for VTube Studio. When you smile, many models raise their brows into a worried look. This tool pulls both brows back toward a neutral position according to how much you smile, and sends the result to VTS as the custom parameters `KomariBrowFixL` and `KomariBrowFixR`.
 
 - Everything is in **one file, `brow-fix.html`**. Double-click it to open it in Chrome or Edge. No installation or internet connection is needed.
 - The screen is available in Japanese and English. Switch with the "日本語 / English" button at the top right.
@@ -362,7 +362,7 @@ The full text is in [LICENSE](LICENSE) (Japanese and English). Summary:
 - No credit is required, but it is appreciated. If you want to credit it, write this in your stream description, for example:
 
   ```
-  Komari Brow Stopper by Benimaru Umiushi
+  Komari Brow Fix by Benimaru Umiushi
   https://github.com/fbenimaru-design/vts-brow-fix
   ```
 - You may modify it for your own use. You may not give a modified version to others.

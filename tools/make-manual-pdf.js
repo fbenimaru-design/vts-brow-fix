@@ -29,7 +29,7 @@ function parts() {
   // PDF では意味のない行を外す
   ja = ja.replace(/^- 画面の「使い方」ボタンはこのREADMEを開く。\n/m, "")
          .replace(/^- 画面は日本語と英語に対応（右上で切り替え）。English instructions: see \[English\]\(#english\)\.\n/m, "- 画面は日本語と英語に対応（右上で切り替え）。\n");
-  en = en.replace(/^## English\n/, "# Komari Brow Stopper (for VTube Studio)\n").replace(/^### /gm, "## ").replace(/^#### /gm, "### ");
+  en = en.replace(/^## English\n/, "# Komari Brow Fix (for VTube Studio)\n").replace(/^### /gm, "## ").replace(/^#### /gm, "### ");
   return { ja, en };
 }
 
@@ -82,7 +82,7 @@ const CSS = `
   const { ja, en } = parts();
   const browser = await chromium.launch({ channel: "chrome" });
   try {
-    for (const [lang, md, footer] of [["ja", ja, "困り眉ストッパー 使い方"], ["en", en, "Komari Brow Stopper — How to use"]]) {
+    for (const [lang, md, footer] of [["ja", ja, "困り眉ストッパー 使い方"], ["en", en, "Komari Brow Fix — How to use"]]) {
       const page = await browser.newPage();
       // file:// の画像を読めるように、一時ファイルに書いて file:// で開く
       const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "brow-manual-")), "manual.html");

@@ -665,7 +665,7 @@ test("言語：初回はブラウザの言語設定で決め（ja以外は英語
     assert.match(await page.textContent("#msgErr"), /^Can't connect \(ws:\/\/localhost:39871\)/);
     assert.match(await page.textContent("#status"), /Reconnecting in \d+s|Connecting…/);
     assert.equal(await page.textContent("#btnDisconnect"), "Disconnect");
-    assert.equal(await page.title(), "Komari Brow Stopper (for VTube Studio)");
+    assert.equal(await page.title(), "Komari Brow Fix (for VTube Studio)");
     assert.match(await page.getAttribute("#btnHelp", "href"), /#english$/);
     assert.equal(await page.evaluate(() => localStorage.getItem("vtsBrowFix.lang")), "en");
     await page.reload();

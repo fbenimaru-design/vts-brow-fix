@@ -26,7 +26,7 @@
 
 ---
 
-## Komari Brow Stopper v0.1.0 (beta)
+## Komari Brow Fix v0.1.0 (beta)
 
 A tool for VTube Studio, for models whose brows turn into a worried look when they smile. It pulls both brows toward a neutral position according to how much you smile, and sends the result to VTS as the custom parameters `KomariBrowFixL` and `KomariBrowFixR`.
 

@@ -28,7 +28,7 @@ test("README：公式の配布元・Discord・利用規約・ダウンロード�
   for (const [name, text] of [["README", readme], ["リリースノート", read("release/notes-v0.1.0.md")]]) {
     assert.doesNotMatch(text, /(?<![<(\[])https?:\/\/[A-Za-z0-9./_-]+(?=[^\x00-\x7F])/, name + "：全角の直前で終わる素のURL");
   }
-  for (const s of ["The only official sources are GitHub (" + REPO + ") and Discord (" + DISCORD + "), and it is free. If you see it being sold, that copy is unofficial.", "### Terms of use", "### Report a problem", "clips", "No credit is required", "Komari Brow Stopper by Benimaru Umiushi", "These terms may change without notice", dl, "© Benimaru Umiushi"]) assert.ok(en.includes(s), "English: " + s);
+  for (const s of ["The only official sources are GitHub (" + REPO + ") and Discord (" + DISCORD + "), and it is free. If you see it being sold, that copy is unofficial.", "### Terms of use", "### Report a problem", "clips", "No credit is required", "Komari Brow Fix by Benimaru Umiushi", "These terms may change without notice", dl, "© Benimaru Umiushi"]) assert.ok(en.includes(s), "English: " + s);
 });
 
 test("配布用zip：バージョンなしの名前で、最新の brow-fix.html・README・LICENSE・使い方のPDFが入る", () => {
