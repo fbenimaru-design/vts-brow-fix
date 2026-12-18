@@ -17,9 +17,11 @@
 
 画像の番号（①②）は、文中の番号と対応している。
 
-**1. VTSで「APIを起動」をオンにする**
+**1. VTSで「APIの起動」をオンにする**
 
-VTube Studioの設定（歯車アイコン）で「**APIを起動**」（Start API、プラグインを許可）をONにする。ポート番号（通常は8001）もここに出る。
+VTube Studioの設定（左上の歯車アイコン）を開き、下へスクロールした「VTube Studio Plugins」の欄で「**APIの起動（プラグインを許可）**」をONにする（①）。「APIが起動中です。」と出ればOK（②）。ポート番号（通常は8001）もここに出る。
+
+![VTSの設定：APIの起動（プラグインを許可）がON、ステータスはAPIが起動中です](docs/images/step1-vts-api.png)
 
 **2. 「接続」を押して、VTSの画面で許可する**
 
@@ -66,7 +68,7 @@ VTube Studioの設定（歯車アイコン）で「**APIを起動**」（Start A
 
 ### うまくいかないとき
 
-- **「接続できません」と出る**：VTube Studioが起動しているか、設定の「APIを起動」がONか、ポート番号がVTSの設定画面の表示と同じかを確認する。つながるまで自動で再試行する。
+- **「接続できません」と出る**：VTube Studioが起動しているか、設定の「APIの起動」がONか、ポート番号がVTSの設定画面の表示と同じかを確認する。つながるまで自動で再試行する。
 - **「許可されませんでした」と出る**：もう一度「接続」を押し、VTSのポップアップで「許可」を押す。
 - **「見つかりません」と出る**：選んでいた入力がVTSから消えている。「一覧を更新」を押して選び直す。
 - **送信が始まらない**：眉2つと笑顔の入力をすべて選ぶと動き始める。眉と笑顔に同じ入力は選べない。
@@ -75,7 +77,9 @@ VTube Studioの設定（歯車アイコン）で「**APIを起動**」（Start A
 
 - ブラウザは**最小化してかまいません**。ただし、**このタブは閉じないでください**。閉じると眉は元の動きに戻ります。
 - ブラウザの省メモリ機能は、しばらく見ていないタブを止めることがあります。止められないように、このファイルを例外に登録します。登録するURLは、`brow-fix.html` を開いているタブのアドレスバーからコピーします（`file:///C:/...brow-fix.html` の形です）。
-- **Edge（スリープ中のタブ）**：右上の「…」（設定など）→「その他のツール」→「パフォーマンス」を開く。出てきたパネルの右上の「…」→「パフォーマンス設定の管理」を選ぶと、パフォーマンスの設定画面が開く。「これらのサイトを常にアクティブに保つ」の「サイトの追加」を押し、URLを貼り付けて「追加」を押す。
+- **Edge（スリープ中のタブ）**：右上の「…」（設定など）→「その他のツール」→「パフォーマンス」を開く。出てきたパネルの右上の「…」（①）→「パフォーマンス設定の管理」を選ぶと、パフォーマンスの設定画面が開く。「これらのサイトを常にアクティブな状態に保つ」の「サイトの追加」を押し（②）、URLを貼り付けて「追加」を押す。
+
+  ![Edgeのパフォーマンス：パネルの右上の「…」と、「サイトの追加」](docs/images/browser-edge-performance.png)
 - **Chrome（メモリセーバー）**：右上の「︙」→「その他のツール」→「パフォーマンス」を開く。「常にアクティブにするサイト」の「追加」→「サイトを手動で追加」を選び、URLを貼り付けて「追加」を押す。
 - どちらも「設定」→（Edgeは「システムとパフォーマンス」→）「パフォーマンス」からでも同じ画面を開ける。
 - うまく登録できないときは、同じ画面でEdgeの「スリープ中のタブ」またはChromeの「メモリセーバー」をオフにする。
@@ -183,7 +187,9 @@ The numbers in the pictures (1, 2) match the numbers in the text. The pictures s
 
 **1. Turn on the API in VTS**
 
-In VTube Studio settings (gear icon), turn on **Start API** (allows plugins). The port number (usually 8001) is shown there too.
+Open the VTube Studio settings (gear icon at the top left), scroll down to "VTube Studio Plugins", and turn on **Start API** (allows plugins) (1). You are set when the status says the API is running (2). The port number (usually 8001) is shown there too.
+
+![VTS settings: the API switch is on and the status says the API is running](docs/images/step1-vts-api.png)
 
 **2. Press Connect, then allow it in VTS**
 
@@ -239,7 +245,9 @@ While smiling, move **Strength** (1) until your brows no longer look troubled wh
 
 - **You can minimize the browser.** But **do not close this tab**. If you close it, the brows go back to their original movement.
 - The browser's memory-saving features may pause tabs you have not looked at for a while. To prevent this, add this file as an exception. Copy the URL from the address bar of the tab where `brow-fix.html` is open (it looks like `file:///C:/...brow-fix.html`).
-- **Edge (Sleeping tabs)**: "…" (Settings and more) at the top right → More tools → Performance. In the panel that opens, click "…" at its top right and choose "Manage performance settings" to open the Performance settings page. Under "Never put these sites to sleep", click **Add**, paste the URL, and click **Add**.
+- **Edge (Sleeping tabs)**: "…" (Settings and more) at the top right → More tools → Performance. In the panel that opens, click "…" at its top right (1) and choose "Manage performance settings" to open the Performance settings page. Under "Never put these sites to sleep", click **Add** (2), paste the URL, and click **Add**.
+
+  ![Edge Performance: the "…" at the top right of the panel, and the Add button](docs/images/browser-edge-performance.png)
 - **Chrome (Memory Saver)**: "⋮" at the top right → More tools → Performance. Under "Always keep these sites active", click **Add**, choose "Add sites manually", paste the URL, and click **Add**.
 - In both browsers you can also reach the same page from Settings → Performance (in Edge, Settings → System and performance → Performance).
 - If you can't add it, turn off "Sleeping tabs" in Edge or "Memory Saver" in Chrome on the same page.

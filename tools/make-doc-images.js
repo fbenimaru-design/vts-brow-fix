@@ -3,7 +3,7 @@
 /**
  * 使い方説明書（README）の画像を作る。出力は docs/images/。
  *  - ツールの画面：モックVTSにつないだ brow-fix.html を Chrome で撮る（日本語の画面）
- *  - VTSの画面：docs/images/src/ の録画（OBS）から ffmpeg で1コマ切り出す
+ *  - VTSやブラウザの画面：docs/images/src/ の録画（OBS）やスクリーンショットから ffmpeg で切り出す
  *  - 番号・枠・矢印：ブラウザで画像の上にSVGで描いて、そのまま撮る
  * 使い方：node tools/make-doc-images.js（ffmpeg と Playwright の Chrome が必要）
  */
@@ -35,16 +35,26 @@ function frame(video, sec, crop, tmp) {
  * marks: { n: 番号, box: [x,y,w,h], color, badge: [x,y]（番号の中心）}
  * 座標は元の画像の画素。scale で縮小して書き出す。
  */
-async function annotate(browser, img, marks, file, { scale = 1 } = {}) {
+async function annotate(browser, img, marks, file, { scale = 1, covers = [] } = {}) {
   const b64 = fs.readFileSync(img).toString("base64");
+  const mime = /\.webp$/.test(img) ? "image/webp" : "image/png";
   const page = await browser.newPage({ deviceScaleFactor: 1 });
-  const size = await page.evaluate(async (src) => {
+  // covers: { box: [x,y,w,h], text, size, color } 写したくない文字（ユーザー名など）を、すぐ左の地の色で塗って書き直す
+  const size = await page.evaluate(async ({ src, covers }) => {
     const im = new Image(); im.src = src; await im.decode();
-    return { w: im.naturalWidth, h: im.naturalHeight };
-  }, "data:image/png;base64," + b64);
+    const cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+    const g = cv.getContext("2d"); g.drawImage(im, 0, 0);
+    const bg = covers.map((c) => { const d = g.getImageData(c.box[0] - 6, c.box[1] + 2, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; });
+    return { w: im.naturalWidth, h: im.naturalHeight, bg };
+  }, { src: `data:${mime};base64,` + b64, covers });
   const W = Math.round(size.w * scale), H = Math.round(size.h * scale);
   const s = (v) => v * scale;
-  const svg = marks.map((m) => {
+  const cover = covers.map((c, i) => {
+    const [x, y, w, h] = c.box.map(s);
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${size.bg[i]}"/>
+      <text x="${x}" y="${y + h * 0.72}" font-size="${s(c.size)}" fill="${c.color}" font-family="'Segoe UI','Hiragino Sans',sans-serif">${c.text}</text>`;
+  }).join("\n");
+  const svg = cover + marks.map((m) => {
     const c = m.color || TEAL;
     const [x, y, w, h] = m.box.map(s);
     const [bx, by] = m.badge.map(s);
@@ -74,7 +84,7 @@ async function annotate(browser, img, marks, file, { scale = 1 } = {}) {
   await page.setViewportSize({ width: W, height: H });
   await page.setContent(`<!DOCTYPE html><html><body style="margin:0">
     <div id="c" style="position:relative;width:${W}px;height:${H}px;font-family:'Segoe UI','Hiragino Sans',sans-serif">
-      <img src="data:image/png;base64,${b64}" style="width:${W}px;height:${H}px;display:block">
+      <img src="data:${mime};base64,${b64}" style="width:${W}px;height:${H}px;display:block">
       <svg width="${W}" height="${H}" style="position:absolute;left:0;top:0" font-family="'Segoe UI','Hiragino Sans',sans-serif">
         <defs><filter id="sh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity=".35"/></filter></defs>
         ${svg}
@@ -116,6 +126,33 @@ const grow = ([x, y, w, h], d) => [x - d, y - d, w + d * 2, h + d * 2];
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ channel: "chrome" });
   try {
+    // ---- 1. VTSの設定で「APIの起動（プラグインを許可）」をオン ----
+    // スクリーンショット vts-api-on.webp（設定を下へスクロールした所の VTube Studio Plugins の欄）
+    {
+      const crop = [946, 222, 582, 540];
+      const f = path.join(tmp, "api.png");
+      execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(SRC, "vts-api-on.webp"),
+        "-vf", `crop=${crop[2]}:${crop[3]}:${crop[0]}:${crop[1]}`, f]);
+      const o = ([x, y, w, h]) => [x - crop[0], y - crop[1], w, h];
+      const p = ([x, y]) => [x - crop[0], y - crop[1]];
+      await annotate(browser, f, [
+        { n: 1, box: o([960, 314, 405, 46]), badge: p([1470, 285]) },
+        { n: 2, box: o([968, 582, 320, 62]), badge: p([1360, 613]) },
+      ], "step1-vts-api.png");
+    }
+
+    // ---- ブラウザの設定：Edge のパフォーマンス（パネルの「…」と「サイトの追加」） ----
+    // 登録済みの URL に Windows のユーザー名が写っているので、そこは書き直す
+    {
+      await annotate(browser, path.join(SRC, "edge-performance.png"), [
+        { n: 1, box: [985, 86, 38, 34], badge: [862, 103] },
+        { n: 2, box: [508, 503, 112, 60], badge: [462, 488] },
+      ], "browser-edge-performance.png", {
+        scale: 0.75,
+        covers: [{ box: [110, 574, 466, 26], text: "file:///C:/Users/（ユーザー名）/Downloads/brow-fix.html", size: 14, color: "#e8e8e8" }],
+      });
+    }
+
     // ---- 2. 接続：「接続」ボタン → 許可待ちの表示 → VTSのポップアップで「許可する」 ----
     {
       const mock = await new MockVTS({ port: 0, tokenMode: "manual" }).start();

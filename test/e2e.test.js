@@ -393,7 +393,7 @@ test("VTSが起動していないときは日本語のエラーを出して再�
     const page = await openPage(ctx, 39871); // 何も待ち受けていないポート
     await page.click("#btnConnect");
     await until(async () => /接続できません/.test(await page.textContent("#msgErr")), 5000, "接続エラー表示");
-    assert.match(await page.textContent("#msgErr"), /APIを起動/);
+    assert.match(await page.textContent("#msgErr"), /APIの起動/);
     assert.match(await status(page), /再接続待ち|接続中/);
   } finally { await ctx.close(); }
 });
@@ -524,7 +524,7 @@ test("使い方はREADMEへ：画面には「使い方」ボタンだけ、READM
     assert.equal(await help.getAttribute("target"), "_blank");
     // 画面に説明文を置かない：手順やスリープ対策の文が無い
     const text = await page.innerText("body");
-    for (const s of ["APIを起動", "最小化", "常にアクティブ", "使い方の手順"]) assert.ok(!text.includes(s), s);
+    for (const s of ["APIの起動", "最小化", "常にアクティブ", "使い方の手順"]) assert.ok(!text.includes(s), s);
     // 詳細設定は初期状態で閉じている
     assert.equal(await page.$eval("#cardAdvanced", (e) => e.open), false);
     // 出力先の名前は眉の欄の近くに出す
@@ -533,7 +533,7 @@ test("使い方はREADMEへ：画面には「使い方」ボタンだけ、READM
     // README に手順とスリープ対策が移っている
     const readme = fs.readFileSync(path.join(__dirname, "..", "README.md"), "utf8");
     for (const s of ["KomariBrowFixL", "KomariBrowFixR", "最小化してかまいません", "このタブは閉じないでください",
-      "これらのサイトを常にアクティブに保つ", "常にアクティブにするサイト", "APIを起動"]) assert.ok(readme.includes(s), "README: " + s);
+      "これらのサイトを常にアクティブな状態に保つ", "常にアクティブにするサイト", "APIの起動"]) assert.ok(readme.includes(s), "README: " + s);
     // 日本語の後ろに英語の節（使い方・スリープ対策・免責）
     const en = readme.slice(readme.indexOf("\n## English"));
     assert.ok(readme.indexOf("\n## English") > readme.indexOf("## 使い方"), "英語は日本語の後ろ");

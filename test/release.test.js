@@ -55,14 +55,14 @@ test("README：使い方の手順ごとの画像（日本語・英語とも）�
   const readme = read("README.md");
   const en = readme.slice(readme.indexOf("\n## English"));
   const ja = readme.slice(0, readme.indexOf("\n## English"));
-  const IMGS = ["step2-connect.png", "step3-inputs.png", "step4-vts-brow-form.jpg", "step5-strength.jpg"];
+  const IMGS = ["step1-vts-api.png", "step2-connect.png", "step3-inputs.png", "step4-vts-brow-form.jpg", "step5-strength.jpg", "browser-edge-performance.png"];
   for (const [name, part] of [["日本語", ja], ["English", en]]) {
     const srcs = [...part.matchAll(/!\[[^\]]+\]\(([^)]+)\)/g)].map((m) => m[1]);
     assert.deepEqual(srcs, IMGS.map((f) => "docs/images/" + f), name + "：画像の並び");
   }
   for (const f of IMGS) assert.ok(fs.statSync(path.join(ROOT, "docs", "images", f)).size > 10000, f);
   // 手順の要点
-  for (const s of ["APIを起動", "VTube Studioの画面に切り替えて", "VTSの画面に出る", "`Brows`", "`MouthSmile`", "Brow Form Left", "Brow Form Right", "強さ"]) assert.ok(ja.includes(s), "日本語: " + s);
+  for (const s of ["APIの起動（プラグインを許可）", "これらのサイトを常にアクティブな状態に保つ", "VTube Studioの画面に切り替えて", "VTSの画面に出る", "`Brows`", "`MouthSmile`", "Brow Form Left", "Brow Form Right", "強さ"]) assert.ok(ja.includes(s), "日本語: " + s);
   for (const s of ["Start API", "switch to the VTube Studio window", "in VTS, not in the browser", "Brow Form Left", "Brow Form Right", "Strength"]) assert.ok(en.includes(s), "English: " + s);
   assert.match(read(".gitignore"), /^docs\/images\/src\/$/m, "録画はリポジトリに入れない");
 });
