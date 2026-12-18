@@ -22,7 +22,7 @@
 
 ### 公式の配布元
 
-公式の配布は GitHub（https://github.com/fbenimaru-design/vts-brow-fix）と Discord（https://discord.gg/hSgfpEv7nt）のみ、無料です。有料で売られている場合は非公式です。利用規約は [LICENSE](https://github.com/fbenimaru-design/vts-brow-fix/blob/main/LICENSE) を見てください。
+公式の配布は GitHub（<https://github.com/fbenimaru-design/vts-brow-fix>）と Discord（<https://discord.gg/hSgfpEv7nt>）のみ、無料です。有料で売られている場合は非公式です。利用規約は [LICENSE](https://github.com/fbenimaru-design/vts-brow-fix/blob/main/LICENSE) を見てください。
 
 ---
 

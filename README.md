@@ -6,7 +6,7 @@
 - 画面の「使い方」ボタンはこのREADMEを開く。
 - 画面は日本語と英語に対応（右上で切り替え）。English instructions: see [English](#english).
 
-> **公式の配布は GitHub（https://github.com/fbenimaru-design/vts-brow-fix）と Discord（https://discord.gg/hSgfpEv7nt）のみ、無料です。有料で売られている場合は非公式です。**
+> **公式の配布は GitHub（<https://github.com/fbenimaru-design/vts-brow-fix>）と Discord（<https://discord.gg/hSgfpEv7nt>）のみ、無料です。有料で売られている場合は非公式です。**
 
 ## ダウンロード
 
@@ -15,7 +15,7 @@
 
 ## 使い方
 
-画像の番号（①②）は、文中の番号と対応している。
+画像の番号（①②）は、文中の番号と対応している。印刷やオフラインで読むときは、同じ内容のPDF（[docs/manual-ja.pdf](docs/manual-ja.pdf)）もある。
 
 **1. VTSで「APIの起動」をオンにする**
 
@@ -88,7 +88,7 @@ VTube Studioの設定（左上の歯車アイコン）を開き、下へスク�
 
 ## 不具合の報告・質問
 
-Discord（https://discord.gg/hSgfpEv7nt）へどうぞ。画面の下の「不具合の報告・質問（Discord）」からも開けます。
+Discord（<https://discord.gg/hSgfpEv7nt>）へどうぞ。画面の下の「不具合の報告・質問（Discord）」からも開けます。
 
 ## 利用規約
 
@@ -98,7 +98,7 @@ Discord（https://discord.gg/hSgfpEv7nt）へどうぞ。画面の下の「不�
 - クレジット表記は不要です（書いてもらえるとうれしいです）。
 - 自分で使う範囲なら改変してかまいません。改変したものを他人に渡すことはできません。
 - 再配布・販売・有料のサービスや商品への組み込みは禁止です。
-- 公式の配布は GitHub（https://github.com/fbenimaru-design/vts-brow-fix）と Discord（https://discord.gg/hSgfpEv7nt）のみ、無料です。有料で売られている場合は非公式です。
+- 公式の配布は GitHub（<https://github.com/fbenimaru-design/vts-brow-fix>）と Discord（<https://discord.gg/hSgfpEv7nt>）のみ、無料です。有料で売られている場合は非公式です。
 - 規約は予告なく変わることがあります。最新の規約はこのリポジトリの LICENSE です。
 
 ## 免責
@@ -137,6 +137,7 @@ npm run mock         # 手動確認用：ws://localhost:8001 にモックVTSを�
 1. VTSの録画（OBSの mp4）とスクリーンショット（png）を `docs/images/src/` に置く。録画はリポジトリに入れない（`.gitignore` 済み）。
 2. `node tools/make-doc-images.js` を実行する。ツールの画面はモックVTSにつないで撮り、VTSの画面は録画やスクリーンショットから切り出す。番号と枠を描いて `docs/images/` に書き出す。
 3. 切り出す録画のファイル名・秒数・範囲と、枠の位置は `tools/make-doc-images.js` に書いてある。録画を撮り直したら合わせて直す。
+4. README か画像を変えたら、`node tools/make-manual-pdf.js` で画像入りのPDF（`docs/manual-ja.pdf`・`docs/manual-en.pdf`）も作り直す。READMEの利用者向けの部分（日本語は「開発者向け」の前まで、英語は「English」から最後まで）を GitHub の Markdown API（`gh`）でHTMLにして、Chromeで印刷する。
 
 ## 構成
 
@@ -147,6 +148,7 @@ npm run mock         # 手動確認用：ws://localhost:8001 にモックVTSを�
 | `tools/embed-assets.js` | `assets/` の画像（線画とアイコン）を `brow-fix.html` に埋め込む |
 | `tools/make-release.js` | 配布用zip（`release/komari-brow-fix.zip`）を作る |
 | `tools/make-doc-images.js` | 使い方の画像（`docs/images/`）を作る |
+| `tools/make-manual-pdf.js` | 画像入りの使い方のPDF（`docs/manual-ja.pdf`・`docs/manual-en.pdf`）を作る |
 | `docs/images/` | 使い方の画像（手順ごとに1枚） |
 | `release/notes-v*.md` | Releaseのリリースノート（日本語・英語） |
 | `LICENSE` | 利用規約（日本語・英語） |
@@ -183,7 +185,7 @@ Komari Brow Stopper is a small tool for VTube Studio. When you smile, many model
 
 ### How to use
 
-The numbers in the pictures (1, 2) match the numbers in the text. The pictures show the Japanese screen.
+The numbers in the pictures (1, 2) match the numbers in the text. The pictures show the Japanese screen. A PDF with the same content is also available for printing or offline reading ([docs/manual-en.pdf](docs/manual-en.pdf)).
 
 **1. Turn on the API in VTS**
 
